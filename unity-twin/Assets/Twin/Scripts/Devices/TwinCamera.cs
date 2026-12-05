@@ -13,6 +13,8 @@ namespace Twin.Devices
         long frame;
 
         public override string[] Actions => new[] { "capture" };
+        public override string Summary => "Virtual surveillance camera; publishes frame references and pose for AI recognition.";
+        public override (string what, JObject parameters) Describe(string action) => ("publish a new frame reference now", null);
 
         void Start() { InvokeRepeating(nameof(Publish), 1f, metadataInterval); }
 

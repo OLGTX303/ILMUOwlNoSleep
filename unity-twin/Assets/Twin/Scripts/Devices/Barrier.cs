@@ -13,6 +13,9 @@ namespace Twin.Devices
         float angle, target;
 
         public override string[] Actions => new[] { "open", "close" };
+        public override string Summary => "ETC boom barrier gate controlling vehicle entry; the arm raises to let a vehicle through.";
+        public override (string what, JObject parameters) Describe(string action) =>
+            (action == "open" ? "raise the barrier arm so a vehicle can pass" : "lower the barrier arm to block the lane", null);
 
         public override IEnumerator Run(string action, JObject p)
         {

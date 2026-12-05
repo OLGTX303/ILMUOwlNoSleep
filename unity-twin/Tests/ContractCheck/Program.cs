@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Newtonsoft.Json.Linq;
 using Twin;
 
@@ -8,6 +9,9 @@ static void Check(bool ok, string what) { if (!ok) throw new Exception("FAIL: " 
 Check(Topics.Commands("smart-parking", "actuator-gate-01") == "platform/v1/smart-parking/devices/actuator-gate-01/commands", "command topic");
 Check(Topics.AllCommands("smart-home") == "platform/v1/smart-home/devices/+/commands", "wildcard topic");
 Check(Topics.CameraMetadata("smart-traffic", "cam-1") == "platform/v1/smart-traffic/cameras/cam-1/metadata", "camera topic");
+Check(Topics.Index("smart-home") == "platform/v1/smart-home/twin/index" && Topics.View("smart-home") == "platform/v1/smart-home/twin/view", "index/view topics");
+var idx = Envelope.Index("smart-home", new JArray(new JObject { ["device_id"] = "light-living-01" }));
+Check((string)idx["scenario_id"] == "smart-home" && idx["devices"].Count() == 1 && (string)idx["schema_version"] == "1.0", "index envelope");
 Check(!Topics.ValidId("a/b") && !Topics.ValidId("a+") && !Topics.ValidId("#") && !Topics.ValidId("") && Topics.ValidId("geomag-space-01"), "id validation");
 
 // Command parsing: spec 6.2 example

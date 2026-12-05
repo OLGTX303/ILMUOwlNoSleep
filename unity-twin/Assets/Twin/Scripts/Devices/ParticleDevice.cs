@@ -11,6 +11,9 @@ namespace Twin.Devices
         public bool on;
 
         public override string[] Actions => new[] { "on", "off" };
+        public override string Summary => "Powered appliance with a visible effect (air conditioner airflow or humidifier mist).";
+        public override (string what, JObject parameters) Describe(string action) =>
+            (action == "on" ? "switch the appliance on" : "switch the appliance off", null);
 
         void Start() { Apply(); }
 

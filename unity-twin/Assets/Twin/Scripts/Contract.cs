@@ -19,6 +19,10 @@ namespace Twin
         public static string CameraMetadata(string s, string d) => $"{Root}/{s}/cameras/{d}/metadata";
         public static string AllCommands(string s) => $"{Root}/{s}/devices/+/commands";
 
+        // Additions proposed by C (not in spec v0.1): scene index for AI agents, and camera/view control.
+        public static string Index(string s) => $"{Root}/{s}/twin/index"; // retained
+        public static string View(string s) => $"{Root}/{s}/twin/view";
+
         // Topic components must not contain '/', '+' or '#' (spec section 6).
         public static bool ValidId(string id) =>
             !string.IsNullOrEmpty(id) && id.IndexOfAny(new[] { '/', '+', '#' }) < 0;
@@ -73,6 +77,15 @@ namespace Twin
             e["message"] = message ?? "";
             return e;
         }
+
+        public static JObject Index(string scenario, JArray devices) => new JObject
+        {
+            ["schema_version"] = SchemaVersion,
+            ["scenario_id"] = scenario,
+            ["generated_at"] = Now(),
+            ["simulation"] = true,
+            ["devices"] = devices,
+        };
 
         public static JObject CameraMetadata(string scenario, string deviceId, long frame, int width, int height,
             double px, double py, double pz, double rx, double ry, double rz, double verticalFovDeg)

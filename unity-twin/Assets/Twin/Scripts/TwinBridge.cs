@@ -38,7 +38,7 @@ namespace Twin
         volatile bool reconnect;
         readonly Dictionary<string, TwinDevice> devices = new Dictionary<string, TwinDevice>();
         readonly Dictionary<string, long> sequence = new Dictionary<string, long>();
-        readonly ConcurrentQueue<string> inbox = new ConcurrentQueue<string>(); // MQTT thread -> main thread
+        readonly ConcurrentQueue<(string topic, string payload)> inbox = new ConcurrentQueue<(string, string)>(); // MQTT thread -> main thread
         readonly SeenSet seen = new SeenSet();
 
         void Awake() { Instance = this; }
@@ -63,13 +63,15 @@ namespace Twin
 
             client.ApplicationMessageReceivedAsync += e =>
             {
-                inbox.Enqueue(e.ApplicationMessage.ConvertPayloadToString());
+                inbox.Enqueue((e.ApplicationMessage.Topic, e.ApplicationMessage.ConvertPayloadToString()));
                 return Task.CompletedTask;
             };
             client.ConnectedAsync += async _ =>
             {
                 await client.SubscribeAsync(new MqttClientSubscribeOptionsBuilder()
                     .WithTopicFilter(f => f.WithTopic(Topics.AllCommands(scenarioId))
+                        .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce))
+                    .WithTopicFilter(f => f.WithTopic(Topics.View(scenarioId))
                         .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce))
                     .Build());
                 Debug.Log("[Twin] MQTT connected");
@@ -93,11 +95,36 @@ namespace Twin
                 catch (Exception ex) { if (quitting) return; Debug.LogWarning($"[Twin] broker {host}:{port} unreachable ({ex.Message}), retrying"); await Task.Delay(3000); }
             }
             foreach (var d in devices.Values) PublishState(d);
+            PublishIndex();
+        }
+
+        // Retained catalogue of every device (names, locations, aliases, actions + parameter schemas, units)
+        // so AI agents can resolve "open the gate" to device_id + action without reading the scene.
+        public void PublishIndex()
+        {
+            var list = new JArray();
+            foreach (var d in devices.Values) list.Add(d.Index());
+            Publish(Topics.Index(scenarioId), Envelope.Index(scenarioId, list), true);
+        }
+
+        // {"action":"focus","device_id":"..."} or {"action":"overview"}
+        void HandleView(string json)
+        {
+            var roam = FindFirstObjectByType<RoamCamera>();
+            if (roam == null) return;
+            JObject o;
+            try { o = JObject.Parse(json); } catch (JsonException) { return; }
+            if ((string)o["action"] == "focus" && devices.TryGetValue((string)o["device_id"] ?? "", out var d)) roam.Focus(d.transform);
+            else if ((string)o["action"] == "overview") roam.Home();
         }
 
         void Update()
         {
-            while (inbox.TryDequeue(out var json)) Handle(Command.Parse(json));
+            while (inbox.TryDequeue(out var m))
+            {
+                if (m.topic == Topics.View(scenarioId)) HandleView(m.payload);
+                else Handle(Command.Parse(m.payload));
+            }
             if (reconnect) { reconnect = false; _ = ConnectLoop(); }
         }
 

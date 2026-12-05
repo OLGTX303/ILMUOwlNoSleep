@@ -12,6 +12,10 @@ namespace Twin.Devices
         string custom;
 
         public override string[] Actions => new[] { "show_text", "auto" };
+        public override string Summary => "LED display at the car-park entrance showing free spaces or a custom message.";
+        public override (string what, JObject parameters) Describe(string action) => action == "show_text"
+            ? ("show a custom message on the display", Param("text", "string", "message to display, short"))
+            : ("go back to showing the free-space count", null);
 
         public override string Reject(string action, JObject p) =>
             action == "show_text" && string.IsNullOrEmpty((string)p["text"]) ? "show_text needs parameters.text" : base.Reject(action, p);

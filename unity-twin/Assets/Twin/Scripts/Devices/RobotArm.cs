@@ -15,6 +15,14 @@ namespace Twin.Devices
         int cycles;
 
         public override string[] Actions => new[] { "start", "stop", "emergency_stop", "reset" };
+        public override string Summary => "Pick-and-place robot arm sorting items from the conveyor into the bin.";
+        public override (string what, JObject parameters) Describe(string action) => (action switch
+        {
+            "start" => "start the pick-and-place cycle",
+            "stop" => "stop after the current motion",
+            "emergency_stop" => "halt immediately; stays locked until reset",
+            _ => "clear a latched emergency stop (does not restart)",
+        }, null);
 
         public override string Reject(string action, JObject p) =>
             action == "start" && estop ? "emergency stop latched, send reset first" : base.Reject(action, p);

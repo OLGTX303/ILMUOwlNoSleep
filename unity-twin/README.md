@@ -43,6 +43,35 @@ Contract code check (no Unity needed):
 dotnet run --project unity-twin\Tests\ContractCheck
 ```
 
+## AI agents
+
+Every device carries a name, location, aliases and a description, plus a description and JSON-Schema
+parameters for each action. When Unity connects to the broker, it publishes all of this as a retained
+scene index on `platform/v1/{scenario}/twin/index`. It also listens on `platform/v1/{scenario}/twin/view`,
+so an agent can move the camera. Both topics are proposed by C and are not in spec v0.1.
+
+[`../twin-agent`](../twin-agent/README.md) is an MCP server that turns the index into tools any AI agent
+can call, e.g. "open the car park gate" or "stop the robot arm now". Set the AI index fields in each
+device's inspector; the scene builder fills them in for the generated scenes.
+
+## Real models (CC0 / open source)
+
+The builder swaps any greybox part for a model named after it in `Assets/Twin/Models/`
+(`.prefab`, `.fbx`, `.obj`; `.glb`/`.gltf` need the glTFast package). The model is scaled to fit the
+greybox size, and the device scripts and IDs stay the same. Rebuild the scene after adding models.
+
+| Name to save as | Used in | Good free source (commercial use allowed) |
+|---|---|---|
+| `Car`, `Building`, `Tree` | parking, traffic | Kenney *Car Kit*, *City Kit (Commercial / Roads)*; Quaternius cars and nature packs |
+| `GuardBooth`, `Post` | parking | Kenney *City Kit*; Poly Haven models |
+| `Sofa`, `Bed`, `Counter`, `Fridge`, `TV`, `Toilet`, `Bathtub` | home | Kenney *Furniture Kit*; Quaternius furniture packs |
+| `Conveyor`, `Shelf`, `Bin`, `ControlPanel`, `Base`, `UpperArm`, `Forearm` | sorting | Kenney *Conveyor Kit*, *Factory Kit* |
+| `Housing`, `Pole` | traffic | Kenney *City Kit (Roads)* |
+
+Kenney (kenney.nl), Quaternius (quaternius.com) and Poly Haven (polyhaven.com) publish under CC0:
+commercial use is fine and no attribution is required. If the team has to match the real lab 1:1,
+replace these with models of the real equipment and keep the same names.
+
 ## Controls
 
 | Input | Effect |

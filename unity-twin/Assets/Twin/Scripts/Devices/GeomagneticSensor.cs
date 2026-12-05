@@ -9,6 +9,7 @@ namespace Twin.Devices
     // or by random simulation when simulate is on.
     public class GeomagneticSensor : TwinDevice
     {
+        public override string Summary => "Geomagnetic parking-space sensor; reports whether a vehicle occupies the space.";
         public bool occupied;
         public bool simulate = true;
         public Vector2 secondsBetweenChanges = new Vector2(8, 25);

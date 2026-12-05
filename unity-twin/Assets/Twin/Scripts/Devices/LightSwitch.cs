@@ -11,6 +11,9 @@ namespace Twin.Devices
         public bool on;
 
         public override string[] Actions => new[] { "on", "off", "toggle" };
+        public override string Summary => "Ceiling light with a smart switch.";
+        public override (string what, JObject parameters) Describe(string action) =>
+            ($"turn the light {(action == "toggle" ? "to the opposite state" : action)}", null);
 
         void Start() { Apply(); }
 

@@ -13,6 +13,10 @@ namespace Twin.Devices
         float target;
 
         public override string[] Actions => new[] { "open", "close", "set_position" };
+        public override string Summary => "Motorised window curtain; position 0 = closed, 100 = fully open.";
+        public override (string what, JObject parameters) Describe(string action) => action == "set_position"
+            ? ("move the curtain to a given opening", Param("position", "number", "percent open, 0 closed to 100 fully open", 0, 100))
+            : ($"{action} the curtain fully", null);
 
         public override string Reject(string action, JObject p)
         {

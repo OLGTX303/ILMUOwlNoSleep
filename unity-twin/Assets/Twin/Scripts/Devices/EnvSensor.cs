@@ -7,6 +7,7 @@ namespace Twin.Devices
     // Environmental sensor used by every scenario: random-walk temperature / humidity / light.
     public class EnvSensor : TwinDevice
     {
+        public override string Summary => "Environmental sensor reporting air temperature, relative humidity and light level.";
         public float temperature = 24f, humidity = 50f, illuminance = 300f;
         public float drift = 0.15f;
 

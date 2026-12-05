@@ -12,6 +12,10 @@ namespace Twin.Devices
         public bool running = true;
 
         public override string[] Actions => new[] { "start", "stop", "set_speed" };
+        public override string Summary => "Sorting-line conveyor belt carrying items to the robot arm.";
+        public override (string what, JObject parameters) Describe(string action) => action == "set_speed"
+            ? ("change belt speed", Param("speed", "number", "belt speed in m/s", 0, 3))
+            : ($"{action} the belt", null);
 
         public override string Reject(string action, JObject p)
         {

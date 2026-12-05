@@ -21,6 +21,14 @@ namespace Twin.Devices
         int step; // auto cycle: 0 NS green, 1 NS yellow, 2 EW green, 3 EW yellow
 
         public override string[] Actions => new[] { "auto", "ns_green", "ew_green", "all_red" };
+        public override string Summary => "Four-way intersection traffic signal; north/south and east/west approaches alternate.";
+        public override (string what, JObject parameters) Describe(string action) => (action switch
+        {
+            "ns_green" => "hold green for north/south traffic, red for east/west",
+            "ew_green" => "hold green for east/west traffic, red for north/south",
+            "all_red" => "stop traffic in every direction (all red)",
+            _ => "return to the normal automatic signal cycle",
+        }, null);
 
         public override IEnumerator Run(string action, JObject p)
         {
