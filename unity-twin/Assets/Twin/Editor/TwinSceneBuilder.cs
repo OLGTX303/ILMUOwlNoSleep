@@ -1,0 +1,283 @@
+using System.Collections.Generic;
+using Twin.Devices;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace Twin.EditorTools
+{
+    // Menu "Twin > Build ... Scene": generates a playable greybox scene per scenario with every device wired.
+    // ponytail: primitives only. Swap in real 1:1 models later; keep the device components and IDs.
+    public static class TwinSceneBuilder
+    {
+        static readonly Color Grey = new Color(.55f, .55f, .55f), Dark = new Color(.2f, .2f, .22f),
+            Asphalt = new Color(.15f, .15f, .15f), Wood = new Color(.6f, .45f, .3f), White = Color.white,
+            Yellow = new Color(1f, .8f, .1f), Blue = new Color(.2f, .4f, .9f), Floor = new Color(.8f, .78f, .72f);
+
+        [MenuItem("Twin/Build Parking Scene")]
+        static void Parking()
+        {
+            var root = Begin("smart-parking", "Parking", new Vector3(0, 14, -24), new Vector3(0, 0, 0));
+            Box("Ground", root, new Vector3(0, -0.05f, 0), new Vector3(30, 0.1f, 30), Asphalt);
+            var booth = Box("GuardBooth", root, new Vector3(-7, 1.25f, -10), new Vector3(2.5f, 2.5f, 2.5f), White);
+            Device<EnvSensor>(Box("EnvSensor", booth.transform, new Vector3(0, 0.55f, 0), Vector3.one * 0.1f, Blue), "env-parking-01");
+
+            // ETC barrier: arm pivots at the post top.
+            var gate = new GameObject("Gate"); gate.transform.SetParent(root); gate.transform.position = new Vector3(-4, 0, -10);
+            Box("Post", gate.transform, new Vector3(-4, 0.6f, -10), new Vector3(0.4f, 1.2f, 0.4f), Yellow);
+            var pivot = new GameObject("ArmPivot").transform; pivot.SetParent(gate.transform); pivot.position = new Vector3(-4, 1.1f, -10);
+            Box("Arm", pivot, new Vector3(-2f, 1.1f, -10), new Vector3(4f, 0.12f, 0.12f), Color.red);
+            Device<Barrier>(gate, "actuator-gate-01").arm = pivot;
+
+            // Display board with live free-space count.
+            var board = Box("EntryDisplay", root, new Vector3(-9.5f, 2.5f, -10), new Vector3(3, 1, 0.2f), Dark);
+            Box("Pole", board.transform, new Vector3(-9.5f, 1f, -10), new Vector3(0.15f, 2f, 0.15f), Grey);
+            var tm = Text(board.transform, new Vector3(-9.5f, 2.5f, -10.15f), "FREE");
+            Device<ParkingDisplay>(board, "display-entry-01").text = tm;
+
+            // 2 rows x 4 spaces, each one geomagnetic sensor (space turns red when occupied).
+            int n = 1;
+            for (int row = 0; row < 2; row++)
+                for (int col = 0; col < 4; col++)
+                {
+                    var s = Box($"Space{n:00}", root, new Vector3(-4.5f + col * 3f, 0.02f, 2 + row * 7f), new Vector3(2.6f, 0.04f, 5f), Color.green);
+                    var g = Device<GeomagneticSensor>(s, $"geomag-space-{n++:00}");
+                    g.indicator = s.GetComponent<Renderer>();
+                }
+
+            Cam(root, "camera-entry-01", new Vector3(-6, 4, -14), new Vector3(-2, 0.5f, -9));
+            End("Parking");
+        }
+
+        [MenuItem("Twin/Build Home Scene")]
+        static void Home()
+        {
+            var root = Begin("smart-home", "Home", new Vector3(0, 13, -11), new Vector3(0, 0, 1));
+            // 2x2 rooms, 5x5 m each, cut-away 1 m walls so the roam camera can see in.
+            var rooms = new[] { ("living", -2.5f, -2.5f), ("kitchen", 2.5f, -2.5f), ("bedroom", -2.5f, 2.5f), ("bathroom", 2.5f, 2.5f) };
+            foreach (var (name, x, z) in rooms)
+            {
+                var r = Box(name, root, new Vector3(x, -0.05f, z), new Vector3(5, 0.1f, 5), Floor);
+                Box("WallN", r.transform, new Vector3(x, 0.5f, z + 2.45f), new Vector3(5, 1, 0.1f), White);
+                Box("WallW", r.transform, new Vector3(x - 2.45f, 0.5f, z), new Vector3(0.1f, 1, 5), White);
+                Lamp(root, $"light-{name}-01", new Vector3(x, 2.4f, z));
+            }
+            Box("Sofa", root, new Vector3(-3, 0.4f, -3.5f), new Vector3(2.2f, 0.8f, 0.9f), Blue);
+            Box("Bed", root, new Vector3(-3, 0.3f, 3.5f), new Vector3(1.8f, 0.6f, 2.2f), Wood);
+            Box("Counter", root, new Vector3(2.5f, 0.45f, -4.5f), new Vector3(4, 0.9f, 0.6f), Grey);
+            Box("Bathtub", root, new Vector3(3.5f, 0.3f, 3.5f), new Vector3(1.6f, 0.6f, 0.8f), White);
+
+            // Curtain on the living-room south window, anchored at the left edge so it shrinks sideways.
+            var curtainGo = new GameObject("Curtain"); curtainGo.transform.SetParent(root); curtainGo.transform.position = new Vector3(-4.5f, 1.2f, -4.95f);
+            var panel = new GameObject("PanelPivot").transform; panel.SetParent(curtainGo.transform); panel.localPosition = Vector3.zero;
+            Box("Cloth", panel, new Vector3(-3f, 1.2f, -4.95f), new Vector3(3, 1.6f, 0.05f), new Color(.7f, .2f, .3f));
+            Device<Curtain>(curtainGo, "curtain-living-01").panel = panel;
+
+            var ac = Box("AirConditioner", root, new Vector3(-0.4f, 2.2f, -3f), new Vector3(0.25f, 0.3f, 1f), White);
+            Device<ParticleDevice>(ac, "ac-living-01").effect = Particles(ac.transform, new Color(.7f, .9f, 1f), Vector3.left);
+            var hum = Box("Humidifier", root, new Vector3(-1f, 0.25f, 4f), new Vector3(0.3f, 0.5f, 0.3f), White, PrimitiveType.Cylinder);
+            Device<ParticleDevice>(hum, "humidifier-bedroom-01").effect = Particles(hum.transform, new Color(1, 1, 1, .6f), Vector3.up);
+
+            Device<EnvSensor>(Box("EnvSensor", root, new Vector3(-0.3f, 1.5f, -1f), Vector3.one * 0.12f, Blue), "env-living-01");
+            Cam(root, "camera-door-01", new Vector3(4.6f, 2.3f, -4.6f), new Vector3(0, 0.5f, 0));
+            End("Home");
+        }
+
+        [MenuItem("Twin/Build Traffic Scene")]
+        static void Traffic()
+        {
+            var root = Begin("smart-traffic", "Traffic", new Vector3(18, 16, -18), Vector3.zero);
+            Box("Ground", root, new Vector3(0, -0.06f, 0), new Vector3(60, 0.1f, 60), new Color(.3f, .5f, .3f));
+            Box("RoadNS", root, new Vector3(0, 0, 0), new Vector3(8, 0.02f, 60), Asphalt);
+            Box("RoadEW", root, new Vector3(0, 0.005f, 0), new Vector3(60, 0.02f, 8), Asphalt);
+
+            var go = new GameObject("Intersection"); go.transform.SetParent(root);
+            var ti = Device<TrafficIntersection>(go, "signal-intersection-01");
+            // Each head sits on the far-right corner for traffic approaching from that direction.
+            ti.north = Signal(go.transform, "North", new Vector3(-5, 0, 5), 180);
+            ti.south = Signal(go.transform, "South", new Vector3(5, 0, -5), 0);
+            ti.east = Signal(go.transform, "East", new Vector3(5, 0, 5), 270);
+            ti.west = Signal(go.transform, "West", new Vector3(-5, 0, -5), 90);
+
+            Device<EnvSensor>(Box("EnvSensor", root, new Vector3(6, 3, -6), Vector3.one * 0.2f, Blue), "env-intersection-01");
+            Cam(root, "camera-intersection-01", new Vector3(-7, 7, -7), Vector3.zero);
+            End("Traffic");
+        }
+
+        [MenuItem("Twin/Build Sorting Scene")]
+        static void Sorting()
+        {
+            var root = Begin("smart-sorting", "Sorting", new Vector3(8, 9, -9), new Vector3(0, 0.8f, 0));
+            Box("Floor", root, new Vector3(0, -0.05f, 0), new Vector3(20, 0.1f, 20), Grey);
+            var belt = Box("Conveyor", root, new Vector3(0, 0.7f, 0), new Vector3(1.2f, 0.2f, 8f), Dark);
+            var items = new List<Transform>();
+            var colors = new[] { Color.red, Color.green, Blue, Yellow, Color.red };
+            for (int i = 0; i < colors.Length; i++)
+                items.Add(Box($"Item{i}", root, new Vector3(0, 0.95f, -3.5f + i * 1.6f), Vector3.one * 0.3f, colors[i]).transform);
+            var conv = Device<Conveyor>(belt, "conveyor-01");
+            conv.items = items.ToArray();
+
+            var arm = new GameObject("RobotArm"); arm.transform.SetParent(root); arm.transform.position = new Vector3(1.6f, 0, 2.5f);
+            Box("Base", arm.transform, new Vector3(1.6f, 0.4f, 2.5f), new Vector3(0.6f, 0.4f, 0.6f), Yellow, PrimitiveType.Cylinder);
+            var basePivot = Pivot("BasePivot", arm.transform, new Vector3(1.6f, 0.8f, 2.5f));
+            Box("UpperArm", basePivot, new Vector3(1.6f, 1.3f, 2.5f), new Vector3(0.2f, 1f, 0.2f), Yellow);
+            var elbow = Pivot("Elbow", basePivot, new Vector3(1.6f, 1.8f, 2.5f));
+            Box("Forearm", elbow, new Vector3(1.0f, 1.8f, 2.5f), new Vector3(1.2f, 0.15f, 0.15f), Yellow);
+            var ra = Device<RobotArm>(arm, "robot-arm-01");
+            ra.basePivot = basePivot; ra.elbow = elbow;
+            Box("Bin", root, new Vector3(3.5f, 0.4f, 2.5f), new Vector3(1f, 0.8f, 1f), Wood);
+
+            Device<EnvSensor>(Box("EnvSensor", root, new Vector3(-3, 1.5f, 0), Vector3.one * 0.15f, Blue), "env-workshop-01");
+            Cam(root, "camera-sorting-01", new Vector3(0, 4, -4), new Vector3(0, 0.8f, 0));
+            End("Sorting");
+        }
+
+        // ---------- helpers ----------
+
+        static Transform Begin(string scenario, string name, Vector3 camPos, Vector3 lookAt)
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+            var root = new GameObject(name).transform;
+
+            var cam = Camera.main;
+            cam.transform.position = camPos;
+            cam.transform.LookAt(lookAt);
+            var roam = cam.gameObject.AddComponent<RoamCamera>();
+
+            var twin = new GameObject("Twin");
+            twin.AddComponent<TwinBridge>().scenarioId = scenario;
+            twin.AddComponent<DeviceInspector>().roam = roam;
+            return root;
+        }
+
+        static void End(string name)
+        {
+            Folder("Assets/Twin/Scenes");
+            var path = $"Assets/Twin/Scenes/{name}.unity";
+            EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), path);
+            Debug.Log($"[Twin] built {path}");
+        }
+
+        static T Device<T>(GameObject go, string id) where T : TwinDevice
+        {
+            var d = go.AddComponent<T>();
+            d.deviceId = id;
+            return d;
+        }
+
+        // scale is world size: divided by the parent's scale so children of scaled boxes don't stretch.
+        static GameObject Box(string name, Transform parent, Vector3 worldPos, Vector3 scale, Color c, PrimitiveType type = PrimitiveType.Cube)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.position = worldPos;
+            var ps = parent != null ? parent.lossyScale : Vector3.one;
+            go.transform.localScale = new Vector3(scale.x / ps.x, scale.y / ps.y, scale.z / ps.z);
+            go.GetComponent<Renderer>().sharedMaterial = Mat(c);
+            return go;
+        }
+
+        static Transform Pivot(string name, Transform parent, Vector3 worldPos)
+        {
+            var t = new GameObject(name).transform;
+            t.SetParent(parent, false);
+            t.position = worldPos;
+            return t;
+        }
+
+        static TextMesh Text(Transform parent, Vector3 worldPos, string s)
+        {
+            var go = new GameObject("Text");
+            go.transform.SetParent(parent, true);
+            go.transform.position = worldPos;
+            go.transform.rotation = Quaternion.identity;
+            go.transform.localScale = new Vector3(0.1f / parent.lossyScale.x, 0.1f / parent.lossyScale.y, 1);
+            var tm = go.AddComponent<TextMesh>();
+            tm.text = s; tm.anchor = TextAnchor.MiddleCenter; tm.fontSize = 48; tm.characterSize = 0.35f; tm.color = Color.green;
+            tm.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            go.GetComponent<MeshRenderer>().sharedMaterial = tm.font.material;
+            return tm;
+        }
+
+        static void Lamp(Transform root, string id, Vector3 pos)
+        {
+            var bulb = Box(id, root, pos, Vector3.one * 0.25f, Color.gray, PrimitiveType.Sphere);
+            var l = bulb.AddComponent<Light>();
+            l.type = LightType.Point; l.range = 6; l.intensity = 2;
+            var sw = Device<LightSwitch>(bulb, id);
+            sw.lamp = l; sw.bulb = bulb.GetComponent<Renderer>();
+        }
+
+        static ParticleSystem Particles(Transform parent, Color c, Vector3 dir)
+        {
+            var go = new GameObject("Effect");
+            go.transform.SetParent(parent, false);
+            go.transform.rotation = Quaternion.LookRotation(dir);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.playOnAwake = false; main.startSpeed = 1.2f; main.startSize = 0.15f; main.startLifetime = 1.5f; main.startColor = c;
+            var shape = ps.shape; shape.angle = 15f;
+            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = AssetDatabase.GetBuiltinExtraResource<Material>("Default-ParticleSystem.mat");
+            return ps;
+        }
+
+        static TrafficIntersection.Head Signal(Transform parent, string name, Vector3 pos, float facingY)
+        {
+            var pole = new GameObject($"Signal{name}").transform;
+            pole.SetParent(parent, false);
+            pole.position = pos; pole.rotation = Quaternion.Euler(0, facingY, 0);
+            Box("Pole", pole, pos + Vector3.up * 1.75f, new Vector3(0.2f, 3.5f, 0.2f), Grey);
+            var housing = Box("Housing", pole, pos + Vector3.up * 3.6f, new Vector3(0.5f, 1.4f, 0.4f), Dark);
+            housing.transform.rotation = pole.rotation;
+            Renderer Bulb(float y, Color c)
+            {
+                var s = Box("Lamp", pole, pos + Vector3.up * y - pole.forward * 0.22f, Vector3.one * 0.32f, c * 0.15f, PrimitiveType.Sphere);
+                return s.GetComponent<Renderer>();
+            }
+            return new TrafficIntersection.Head { red = Bulb(4.05f, Color.red), yellow = Bulb(3.6f, Color.yellow), green = Bulb(3.15f, Color.green) };
+        }
+
+        // Disabled Camera = no extra rendering; it only provides pose/FOV for the metadata topic.
+        static void Cam(Transform root, string id, Vector3 pos, Vector3 lookAt)
+        {
+            var go = new GameObject(id);
+            go.transform.SetParent(root, false);
+            go.transform.position = pos;
+            go.transform.LookAt(lookAt);
+            var cam = go.AddComponent<Camera>();
+            cam.enabled = false;
+            Device<TwinCamera>(go, id);
+            var body = Box("Body", go.transform, pos, new Vector3(0.3f, 0.25f, 0.5f), Dark);
+            body.transform.rotation = go.transform.rotation;
+        }
+
+        static readonly Dictionary<Color, Material> mats = new Dictionary<Color, Material>();
+
+        // Saved as assets so the materials survive scene save/reload. Works in Built-in and URP projects.
+        static Material Mat(Color c)
+        {
+            if (mats.TryGetValue(c, out var m) && m != null) return m;
+            Folder("Assets/Twin/Generated");
+            var path = $"Assets/Twin/Generated/{ColorUtility.ToHtmlStringRGBA(c)}.mat";
+            m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                var shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null) shader = Shader.Find("Standard");
+                m = new Material(shader) { color = c };
+                AssetDatabase.CreateAsset(m, path);
+            }
+            return mats[c] = m;
+        }
+
+        static void Folder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path)) return;
+            var parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/');
+            Folder(parent);
+            AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path));
+        }
+    }
+}

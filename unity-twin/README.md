@@ -1,0 +1,122 @@
+# Member C — Unity Digital Twin
+
+Unity scenes for the four scenarios (parking, home, traffic, sorting), talking to Member A's backend
+over the MQTT contract in *Backend Interface Specification v0.1*, section 6.
+
+## Setup (once)
+
+1. Unity Hub → **Add project from disk** → pick this `unity-twin` folder. Use Unity 2022.3 LTS or Unity 6.
+2. Get MQTTnet 4.3.7 into `Assets/Plugins` (run from the repo root):
+
+   ```powershell
+   Invoke-WebRequest https://www.nuget.org/api/v2/package/MQTTnet/4.3.7.1207 -OutFile $env:TEMP\mqttnet.zip; Expand-Archive $env:TEMP\mqttnet.zip $env:TEMP\mqttnet -Force; Copy-Item $env:TEMP\mqttnet\lib\netstandard2.1\MQTTnet.dll unity-twin\Assets\Plugins\
+   ```
+
+3. Unity 6 only: **Edit → Project Settings → Player → Active Input Handling = Both** (the scripts use the legacy `Input` class).
+4. Menu **Twin → Build Parking / Home / Traffic / Sorting Scene**. Each one writes `Assets/Twin/Scenes/<Name>.unity`.
+5. Press Play.
+
+Without a broker the scene still runs: the status bar says `MQTT: offline`. To drive devices from the
+click panel without Member A's backend, clear **Backend Url** on the `Twin` object (commands then run locally).
+
+## Test against a local broker
+
+```powershell
+docker run --rm -p 1883:1883 eclipse-mosquitto:2 mosquitto -c /mosquitto-no-auth.conf
+```
+
+Watch everything the twin publishes:
+
+```powershell
+docker run --rm eclipse-mosquitto:2 mosquitto_sub -h host.docker.internal -t "platform/v1/#" -v
+```
+
+Open the parking gate the way Member A will (you should see `accepted`, then `completed` on the acks topic):
+
+```powershell
+docker run --rm eclipse-mosquitto:2 mosquitto_pub -h host.docker.internal -q 1 -t platform/v1/smart-parking/devices/actuator-gate-01/commands -m '{\"schema_version\":\"1.0\",\"command_id\":\"11111111-1111-4111-8111-111111111111\",\"device_id\":\"actuator-gate-01\",\"action\":\"open\",\"parameters\":{}}'
+```
+
+Contract code check (no Unity needed):
+
+```powershell
+dotnet run --project unity-twin\Tests\ContractCheck
+```
+
+## Controls
+
+| Input | Effect |
+|---|---|
+| Right mouse + move | Look around (roam mode) |
+| W A S D / Q E / Shift / scroll | Move / down-up / fast / dolly |
+| Left click on a device | Panel: live state + action buttons + JSON parameters |
+| Panel → Focus | Fly to the device (micro view) |
+| Tab | Back to the overview (macro view) |
+
+## Files
+
+| Path | What |
+|---|---|
+| `Assets/Twin/Scripts/Contract.cs` | Topics, envelopes, command parsing, dedup. Pure C#, unit-checked |
+| `Assets/Twin/Scripts/TwinBridge.cs` | MQTT client: subscribes to commands, publishes telemetry / state / acks |
+| `Assets/Twin/Scripts/TwinDevice.cs` | Base class for every device: `Actions`, `Reject`, `Run`, `Readings`, `State` |
+| `Assets/Twin/Scripts/Devices/*.cs` | Barrier, GeomagneticSensor, ParkingDisplay, LightSwitch, Curtain, ParticleDevice (AC / humidifier), TrafficIntersection, Conveyor, RobotArm, EnvSensor, TwinCamera |
+| `Assets/Twin/Scripts/RoamCamera.cs`, `DeviceInspector.cs` | Roam mode, click-to-control panel |
+| `Assets/Twin/Editor/TwinSceneBuilder.cs` | Greybox scene generator for all four scenarios |
+
+New device type: subclass `TwinDevice`, list its actions, animate in `Run`, report numbers in `Readings`.
+`TwinBridge` finds it automatically at Start.
+
+## Command handling (what A can rely on)
+
+1. Command arrives on `platform/v1/{scenario}/devices/+/commands` (QoS 1).
+2. Same `command_id` seen before → ignored (never executes twice).
+3. Unknown device or invalid action/parameters → ack `rejected` with a reason.
+4. Past `expires_at` → ack `expired`.
+5. Otherwise ack `accepted`, run the animation, then ack `completed` and publish the new retained `state`.
+
+Telemetry goes out every 2 s (configurable) with `simulation: true` and an increasing `sequence` per device.
+On quit each device's retained state is republished with `online: false`.
+
+## Device inventory (proposed, for Member A's registry)
+
+| scenario_id | device_id | Actions | Telemetry readings |
+|---|---|---|---|
+| smart-parking | `actuator-gate-01` | open, close | arm_angle (deg) |
+| smart-parking | `geomag-space-01` … `08` | — | occupied (bool) |
+| smart-parking | `display-entry-01` | show_text {text}, auto | free_spaces, total_spaces (count) |
+| smart-parking | `env-parking-01` | — | temperature (Cel), humidity (%), illuminance (lx) |
+| smart-parking | `camera-entry-01` | capture | camera metadata topic |
+| smart-home | `light-living-01`, `light-kitchen-01`, `light-bedroom-01`, `light-bathroom-01` | on, off, toggle | power (bool) |
+| smart-home | `curtain-living-01` | open, close, set_position {position 0–100} | position (%) |
+| smart-home | `ac-living-01`, `humidifier-bedroom-01` | on, off | power (bool) |
+| smart-home | `env-living-01` | — | temperature, humidity, illuminance |
+| smart-home | `camera-door-01` | capture | camera metadata topic |
+| smart-traffic | `signal-intersection-01` | auto, ns_green, ew_green, all_red | ns_phase, ew_phase (0 red, 1 yellow, 2 green); state has north/south/east/west |
+| smart-traffic | `env-intersection-01` | — | temperature, humidity, illuminance |
+| smart-traffic | `camera-intersection-01` | capture | camera metadata topic |
+| smart-sorting | `conveyor-01` | start, stop, set_speed {speed 0–3 m/s} | speed (m/s), running (bool) |
+| smart-sorting | `robot-arm-01` | start, stop, emergency_stop, reset | running (bool), cycles (count) |
+| smart-sorting | `env-workshop-01` | — | temperature, humidity, illuminance |
+| smart-sorting | `camera-sorting-01` | capture | camera metadata topic |
+
+IDs are set in each component's **Device Id** field. If A's registry uses different IDs, change them there.
+
+## Member C answers to the spec's checklist (section 13)
+
+| Item | Answer |
+|---|---|
+| Engine choice | Unity, standalone build (Windows). |
+| Scenario/device inventory | Table above. `smart-sorting` is a new scenario_id. |
+| Telemetry ownership | C produces scene-coupled readings, all flagged `simulation: true`. |
+| MQTT details | Topics and QoS 1 exactly as spec section 6; MQTT 3.1.1 over TCP 1883. No browser MQTT needed by C. |
+| Ack and state | C sends accepted → completed (or rejected / expired); duplicate `command_id` never runs twice. State is retained. |
+| Camera | Metadata topic at 1 Hz with `image_ref = sim://camera/{device_id}/frame-NNNNN`; no raw frames sent yet. |
+
+## Not done yet, needs a decision from the team
+
+- **Real camera frames for Member B.** Only metadata and `sim://` references are sent. Once B says what input it wants (bytes, URL or upload), add a `RenderTexture` capture + HTTP upload in `TwinCamera`.
+- **WebGL / embedding in Member D's web page.** WebGL has no raw TCP, so `TwinBridge` would need MQTT over WebSocket through a JavaScript plugin. Standalone build works today.
+- **Web app inside the 3D scene (spec 3.x.4).** Needs a web-view plugin, or D's page wrapping the twin instead. Not started.
+- **Command REST body.** `DeviceInspector` posts `{"action","parameters","requested_by"}` to `POST /api/v1/devices/{id}/commands`; confirm with Member A.
+- **1:1 models.** Scenes are greybox primitives. Replace meshes with real models and keep the device components.
