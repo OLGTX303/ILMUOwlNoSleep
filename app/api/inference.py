@@ -3,6 +3,7 @@
 from fastapi import APIRouter, HTTPException
 
 from app.engines.traffic.pedestrian_detection import run_pedestrian_detection
+from app.engines.traffic.traffic_sign_recognition import run_traffic_sign_recognition
 from app.engines.traffic.vehicle_detection import run_vehicle_detection
 from app.schemas.detection import VehicleDetectionRequest, VehicleDetectionResponse
 
@@ -31,5 +32,18 @@ async def detect_pedestrians(request: VehicleDetectionRequest) -> VehicleDetecti
     """Simulate pedestrian detection from virtual camera object metadata."""
     try:
         return await run_pedestrian_detection(request)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.post(
+    "/traffic-sign-recognition",
+    response_model=VehicleDetectionResponse,
+    summary="Run simulated traffic sign recognition",
+)
+async def recognize_traffic_signs(request: VehicleDetectionRequest) -> VehicleDetectionResponse:
+    """Simulate traffic sign recognition from virtual camera object metadata."""
+    try:
+        return await run_traffic_sign_recognition(request)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
