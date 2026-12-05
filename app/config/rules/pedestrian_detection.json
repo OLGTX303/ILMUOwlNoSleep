@@ -1,0 +1,10 @@
+{
+  "algorithm": "pedestrian_detection",
+  "enabled": true,
+  "confidence_threshold": 0.55,
+  "simulated_latency_ms": 20,
+  "rules": {
+    "person": true,
+    "pedestrian": true
+  }
+}
