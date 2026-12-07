@@ -1,0 +1,38 @@
+# ILMU platform on one host: MQTT broker, Member A (middleware), Member B (AI engine), the Unity twin bridge,
+# and the web app. Only the web container is published (127.0.0.1:8090); the host's nginx serves it as
+# ilmu.olgtx.com. The broker is also published on the LAN so a Unity editor on another PC can join.
+#   cd deploy && docker compose up -d --build
+name: ilmu
+
+services:
+  mqtt:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    volumes:
+      - ../member-a-backend/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    ports:
+      - "${MQTT_BIND:-192.168.1.9}:1883:1883"   # LAN only: anonymous broker, never on the public interface
+
+  backend-a:
+    build: { context: ../member-a-backend, dockerfile: ../deploy/python.Dockerfile, args: { APP: "app.main:app", PORT: "8000" } }
+    restart: unless-stopped
+    environment: { MQTT_HOST: mqtt, MQTT_PORT: "1883" }
+    depends_on: [mqtt]
+
+  ai-engine:
+    build: { context: ../ai-engine, dockerfile: ../deploy/python.Dockerfile, args: { APP: "app.main:app", PORT: "8001" } }
+    restart: unless-stopped
+    environment: { BACKEND_A_BASE_URL: "http://backend-a:8000", ENVIRONMENT: production }
+
+  twin-bridge:
+    build: { context: ../frontend/twin-bridge, dockerfile: ../../deploy/python.Dockerfile, args: { APP: "app:app", PORT: "8002" } }
+    restart: unless-stopped
+    environment: { TWIN_MQTT_HOST: mqtt, TWIN_MQTT_PORT: "1883" }
+    depends_on: [mqtt]
+
+  web:
+    build: { context: ../frontend, dockerfile: ../deploy/web.Dockerfile }
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8090:80"
+    depends_on: [backend-a, ai-engine, twin-bridge]
