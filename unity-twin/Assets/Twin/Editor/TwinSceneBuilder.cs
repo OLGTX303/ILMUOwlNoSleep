@@ -36,7 +36,7 @@ namespace Twin.EditorTools
                 Box("GrassPatch", root, new Vector3(gx, -0.07f + 0.18f * k, gz), new Vector3(1.84f, 0.36f, 1.86f) * k, Grass, PrimitiveType.Cube, new Vector3(0, rng.Next(360), 0));
                 placed++;
             }
-            var booth = Box("GuardBooth", root, new Vector3(-7, 1.25f, -10), new Vector3(2.5f, 2.5f, 2.5f), White);
+            var booth = Box("GuardBooth", root, new Vector3(-8.5f, 2f, -12.4f), new Vector3(4.4f, 4f, 4.4f), White); // set back from the gate, clear of the display board
             Device<EnvSensor>(Box("EnvSensor", booth.transform, new Vector3(0, 0.55f, 0), Vector3.one * 0.1f, Blue), "env-parking-01", "Car park weather sensor", "guard booth", "temperature sensor", "humidity sensor");
 
             // ETC barrier: arm pivots at the post top.
@@ -101,7 +101,7 @@ namespace Twin.EditorTools
             for (int i = 0; i < 3; i++) Box("Cone", root, new Vector3(1f + i * 0.8f, 0.35f, -10.6f), new Vector3(0.4f, 0.7f, 0.4f), new Color(1f, .5f, 0));
             StreetLamp(root, new Vector3(4f, 0, 12f), Vector3.back);
             foreach (var z in new[] { -6f, 6f }) StreetLamp(root, new Vector3(-24.4f, 0, z), Vector3.right); // west kerb
-            Neon(root, "NeonSign", new Vector3(-7f, 2.7f, -11.3f), new Vector3(2f, 0.25f, 0.05f), new Color(.1f, .8f, 1f));
+            Neon(root, "NeonSign", new Vector3(-7f, 2.7f, -10.1f), new Vector3(2f, 0.25f, 0.05f), new Color(.1f, .8f, 1f));
             var egoP = Ego(root, "Parking space 3", 15, 3.5f, new[] { new Vector3(-2, 0, -24), new Vector3(-2, 0, -11.8f), new Vector3(-2, 0, -5), new Vector3(0, 0, -3.2f), new Vector3(1.5f, 0, -1), new Vector3(1.5f, 0, 2.5f) });
             egoP.gate = gate.GetComponent<Barrier>(); egoP.gateStopIndex = 1;
             Cam(root, "camera-entry-01", "Entrance camera", "car park entrance", new Vector3(-6, 4, -14), new Vector3(-2, 0.5f, -9));
