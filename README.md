@@ -121,9 +121,9 @@ For local development, refer to the module documentation in [frontend/](frontend
 
 | Member | Contribution |
 | --- | --- |
-| Member A | IoT middleware, virtual device simulation, MQTT and backend APIs |
-| Member B | AI inference engine, detection rules and structured results |
-| Member C | Unity digital twins, 3D environments and scene interaction |
+| [@Bao13364](https://github.com/Bao13364) (Member A) | IoT middleware, virtual device simulation, MQTT and backend APIs |
+| [@nadd88](https://github.com/nadd88) (Member B) | AI inference engine, detection rules and structured results |
+| [@OLGTX303](https://github.com/OLGTX303) (Member C) | Unity digital twins, 3D environments and scene interaction |
 | [@wuyuqi880](https://github.com/wuyuqi880) (Member D) | Web frontend, Low-Code SCADA Studio, network visualization and interactive dashboards |
 
 ---
