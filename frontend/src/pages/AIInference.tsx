@@ -4,6 +4,7 @@ import {aiEngine,type Algorithm,type VisionObject,type VisionResult,type VisionR
 import {algorithms,frames,parseFrame,type Frame} from '../api/visionFrames';
 import {GlassPanel,Metric,PageTitle,StateView,Status} from '../components/ui';
 import {twinApi} from '../api/twin';
+import {useSearchParams} from 'react-router-dom';
 const icons=[CarFront,Footprints,TrafficCone];
 const label=(s:string)=>s.replaceAll('_',' ');
 const pretty=(s:string)=>label(s).replace(/\b\w/g,c=>c.toUpperCase());
@@ -28,7 +29,7 @@ function CameraPreview({frame,result,overlay,source,selected,onSelect}:{frame:Fr
 }
 export default function AIInference(){
  const [algorithm,setAlgorithm]=useState<Algorithm>('vehicle-detection'),[preset,setPreset]=useState('intersection'),[custom,setCustom]=useState<Frame|null>(null),[raw,setRaw]=useState(JSON.stringify(frames.intersection,null,2)),[threshold,setThreshold]=useState(55),[useDefault,setUseDefault]=useState(true),[overlay,setOverlay]=useState(true),[health,setHealth]=useState<'checking'|'online'|'offline'>('checking'),[busy,setBusy]=useState(false),[auto,setAuto]=useState(false),[error,setError]=useState(''),[inputError,setInputError]=useState(''),[run,setRun]=useState<Run|null>(null),[history,setHistory]=useState<Run[]>([]),[selected,setSelected]=useState(''),[copied,setCopied]=useState('');
- const alive=useRef(false),running=useRef(false);
+ const alive=useRef(false),running=useRef(false),[params]=useSearchParams();
  const frame=preset==='custom'&&custom?custom:frames[preset]||frames.intersection;
  const selectedAlgorithm=algorithms.find(a=>a.id===algorithm)!;
  const check=useCallback(async()=>{try{const h=await aiEngine.health();if(alive.current)setHealth(h.status==='ready'?'online':'offline')}catch{if(alive.current)setHealth('offline')}},[]);
@@ -39,6 +40,8 @@ export default function AIInference(){
  function selectPreset(v:string){setPreset(v);if(v!=='custom'){setRaw(JSON.stringify(frames[v],null,2));setInputError('')}invalidate()}
  // C -> B: take the newest Unity camera detections (twin bridge) as the inference input.
  async function importUnity(){try{for(const s of ['smart-traffic','smart-parking','smart-sorting','smart-home']){const cam=(await twinApi.scene(s)).cameras.find(c=>c.fresh&&c.objects?.length);if(!cam)continue;const v={camera_id:cam.device_id,frame_id:cam.frame_id,image_width:cam.width,image_height:cam.height,objects:cam.objects!.filter(o=>o.x>=0&&o.y>=0&&o.x<cam.width&&o.y<cam.height&&o.width>0&&o.height>0).slice(0,100).map(({object_id,label,x,y,width,height})=>({object_id,label,x,y,width,height}))};const text=JSON.stringify(v,null,2);setRaw(text);setCustom(parseFrame(text));setPreset('custom');setInputError('');invalidate();return}setInputError('No Unity camera is streaming detections; press Play on a scene in Unity.')}catch(e){setInputError('Unity twin bridge unavailable: '+errorText(e))}}
+ // Opened from a scenario's "Run AI on camera": start from the live Unity detections.
+ useEffect(()=>{if(params.get('source')==='unity')void importUnity()},[]);// eslint-disable-line react-hooks/exhaustive-deps
  function applyCustom(){try{setCustom(parseFrame(raw));setPreset('custom');setInputError('');invalidate()}catch(e){setInputError(errorText(e))}}
  const mean=run?.result.results.length?run.result.results.reduce((sum,r)=>sum+r.confidence,0)/run.result.results.length:null;
  const activeDetection=run?.result.results.find(r=>r.object_id===selected);

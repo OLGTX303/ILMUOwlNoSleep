@@ -47,3 +47,14 @@
 .twin-view-toggle button[aria-pressed=true]{background:#fff;color:#16646b;box-shadow:0 2px 6px #1f3b4222}
 .glass-button:active,.primary-button:active{transform:translateY(0) scale(.97);box-shadow:none}
 @media(prefers-reduced-motion:reduce){.glass-button,.primary-button,.twin-view-toggle button{transition:none}}
+/* Live camera beside the 3D model */
+.twin-overview{grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);align-items:stretch}
+.twin-live{display:flex;flex-direction:column}.twin-live .camera-feed{margin:4px 0 12px;border-radius:12px;aspect-ratio:16/9}
+.twin-live .camera-feed img{height:100%;object-fit:cover}
+.twin-live-actions{display:flex;flex-wrap:wrap;gap:8px}.twin-live-actions>*{flex:1;min-height:44px}
+.twin-live .twin-connection-lines{margin-top:auto;padding-top:10px}
+.twin-camera-select{width:100%;min-height:44px;margin-bottom:6px;padding:0 12px;border-radius:12px;border:1px solid #c9dadc;background:#fff;color:var(--ink);font:inherit;font-size:13px}
+.twin3d-legend .is-camera i{background:#f0a53a;border-radius:2px}.twin3d-legend .is-detection i{background:none;border:2px solid #2fd48f;border-radius:2px;width:8px;height:8px}
+.page-heading .twin-view-toggle button:disabled{opacity:.55;cursor:default}
+@media(max-width:1200px){.twin-overview{grid-template-columns:1fr}}
+@media(max-width:720px){.page-heading .heading-actions{flex-wrap:wrap}.page-heading .twin-view-toggle{width:100%}.page-heading .twin-view-toggle button{flex:1}.twin3d-legend{flex-wrap:wrap;right:12px;bottom:68px;border-radius:14px}}
