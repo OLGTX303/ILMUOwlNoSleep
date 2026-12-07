@@ -30,6 +30,18 @@ services:
     environment: { TWIN_MQTT_HOST: mqtt, TWIN_MQTT_PORT: "1883" }
     depends_on: [mqtt]
 
+  # The Unity digital twin itself, so the live twin and cameras run without a PC. Player files: deploy/unity-build/
+  # (gitignored, with UserSettings/TwinBroker.txt = "mqtt:1883"). Drop a scene from TWIN_SCENES to save CPU.
+  unity:
+    build: { context: ., dockerfile: unity.Dockerfile }
+    restart: unless-stopped
+    volumes:
+      - ./unity-build:/opt/twin:ro
+    devices:
+      - /dev/dri:/dev/dri
+    environment: { TWIN_SCENES: "${TWIN_SCENES:-Traffic Parking Sorting Home}" }
+    depends_on: [mqtt]
+
   web:
     build: { context: ../frontend, dockerfile: ../deploy/web.Dockerfile }
     restart: unless-stopped

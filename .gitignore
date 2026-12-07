@@ -5,3 +5,4 @@ unity-twin/Assets/Twin/Models/Local.meta
 unity-twin/Assets/Twin/Models/Cupboard.prefab
 unity-twin/Assets/Twin/Models/Cupboard.prefab.meta
 deploy/.env
+deploy/unity-build/
