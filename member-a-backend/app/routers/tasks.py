@@ -130,4 +130,4 @@ async def task_events(task_id: str) -> StreamingResponse:
             yield ": heartbeat\n\n"
             await asyncio.sleep(0.2)
 
-    return StreamingResponse(stream(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
+    return StreamingResponse(stream(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
