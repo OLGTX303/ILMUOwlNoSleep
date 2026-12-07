@@ -74,7 +74,7 @@ namespace Twin.EditorTools
             // Props: replaced by Assets/Twin/Models/Car.fbx, Tree.fbx etc. when present.
             Box("Car", root, new Vector3(-4.5f, 0.91f, 2f), new Vector3(2.05f, 1.82f, 5.2f), Blue, PrimitiveType.Cube, new Vector3(0, 180, 0)); // Models/Car.fbx (GLS 580), nose-in in bay 1
             Box("Bus", root, new Vector3(9.8f, 1.75f, 6f), new Vector3(2.77f, 3.5f, 11.24f), Yellow); // UrbanVerse SimReady bus in the east lane
-            Box("Taxi", root, new Vector3(9f, 0.75f, -4f), new Vector3(1.9f, 1.5f, 4.2f), Color.red);
+            Box("Roadster", root, new Vector3(9f, 0.625f, -4f), new Vector3(1.99f, 1.25f, 4.23f), Color.red); // Models/Roadster.prefab (Tesla Roadster)
             for (int i = 0; i < 4; i++) Box("Tree", root, new Vector3(13f, 2f, -12f + i * 7f), new Vector3(2f, 4f, 2f), new Color(.2f, .5f, .2f));
             for (int i = 0; i < 3; i++) Box("Cone", root, new Vector3(1f + i * 0.8f, 0.35f, -10.6f), new Vector3(0.4f, 0.7f, 0.4f), new Color(1f, .5f, 0));
             StreetLamp(root, new Vector3(4f, 0, 12f), Vector3.back);
@@ -135,7 +135,7 @@ namespace Twin.EditorTools
             Door(new Vector3(-1.55f, 0, 0), 0);    // living - bedroom
             Box("BigPlant", root, new Vector3(-4.5f, 0.615f, -0.55f), new Vector3(0.71f, 1.23f, 0.63f), new Color(.2f, .5f, .2f));
             Box("Sofa", root, new Vector3(-3, 0.45f, -3.6f), new Vector3(2.3f, 0.9f, 0.95f), Blue, PrimitiveType.Cube, new Vector3(0, 180, 0)); // faces the TV
-            Box("Bed", root, new Vector3(-3, 0.63f, 3.95f), new Vector3(2.08f, 1.26f, 2f), Wood); // Models/Bed.prefab (bed-01)
+            Box("Bed", root, new Vector3(-3, 0.63f, 3.95f), new Vector3(2.08f, 1.26f, 2f), Wood, PrimitiveType.Cube, new Vector3(0, -90, 0)); // Models/Bed.prefab (bed-01): pillows at model +x, turned to the north wall
             // Kitchen run along the south wall: cabinets, sink, stove, fridge; worktop clutter; dining table in the middle.
             // ponytail: cabinets sit 0.2 m off the wall so their fronts line up with the deeper Kenney sink/stove.
             foreach (var x in new[] { 0.45f, 1.13f, 2.41f, 3.69f }) Box("BaseCabinet", root, new Vector3(x, 0.45f, -4.55f), new Vector3(0.68f, 0.9f, 0.39f), Grey, PrimitiveType.Cube, new Vector3(0, 180, 0));
@@ -167,8 +167,8 @@ namespace Twin.EditorTools
             Box("Microwave", root, new Vector3(0.45f, 1.05f, -4.6f), new Vector3(0.5f, 0.3f, 0.35f), White);
             Box("CoffeeMachine", root, new Vector3(2.2f, 1.05f, -4.62f), new Vector3(0.25f, 0.3f, 0.25f), Dark);
             Box("FloorLamp", root, new Vector3(-4.5f, 0.75f, -4.4f), new Vector3(0.4f, 1.5f, 0.4f), White);
-            Box("SideTable", root, new Vector3(-4.3f, 0.25f, 2.2f), new Vector3(0.5f, 0.5f, 0.5f), Wood);
-            Box("TableLamp", root, new Vector3(-4.3f, 0.65f, 2.2f), new Vector3(0.25f, 0.3f, 0.25f), White);
+            Box("SideTable", root, new Vector3(-4.45f, 0.25f, 4.6f), new Vector3(0.5f, 0.5f, 0.5f), Wood);   // bedside, by the pillows
+            Box("TableLamp", root, new Vector3(-4.45f, 0.65f, 4.6f), new Vector3(0.25f, 0.3f, 0.25f), White);
             Box("Washer", root, new Vector3(1.0f, 0.42f, 4.6f), new Vector3(0.6f, 0.85f, 0.6f), White);
             Box("Bookcase", root, new Vector3(-1.2f, 0.9f, 4.7f), new Vector3(1.2f, 1.8f, 0.4f), Wood);
             Box("Trashcan", root, new Vector3(0.35f, 0.25f, -3.9f), new Vector3(0.3f, 0.5f, 0.3f), Grey);
@@ -222,9 +222,10 @@ namespace Twin.EditorTools
                     Box("Zebra", root, new Vector3(e, 0.02f, o), new Vector3(2f, 0.01f, 0.45f), White);
                 }
             }
-            Box("SUV", root, new Vector3(20f, 0.75f, -2.5f), new Vector3(4.2f, 1.5f, 1.9f), Grey);
+            // Tesla Roadster / Cybertruck (Models/*.prefab, nose +z); yaw = heading: 90 eastbound (z < 0), -90 westbound, 180 southbound (x < 0).
+            Box("Cybertruck", root, new Vector3(20f, 0.95f, -2.5f), new Vector3(2.03f, 1.9f, 5.89f), Grey, PrimitiveType.Cube, new Vector3(0, 90, 0));
             Box("Bus", root, new Vector3(14f, 1.75f, 2.1f), new Vector3(11.24f, 3.5f, 2.77f), Yellow, PrimitiveType.Cube, new Vector3(0, 180, 0)); // westbound, waiting at the east approach
-            Box("Police", root, new Vector3(-22f, 0.75f, 2.5f), new Vector3(4.2f, 1.5f, 1.9f), Grey);
+            Box("Roadster", root, new Vector3(-22f, 0.625f, 2.5f), new Vector3(1.99f, 1.25f, 4.23f), Color.red, PrimitiveType.Cube, new Vector3(0, -90, 0));
 
             var go = new GameObject("Intersection"); go.transform.SetParent(root);
             var ti = Device<TrafficIntersection>(go, "signal-intersection-01", "Main intersection signals", "main crossroads", "traffic lights", "traffic signal", "stoplight");
@@ -239,11 +240,11 @@ namespace Twin.EditorTools
             foreach (var (b, x, z) in new[] { ("Building2", -14.3f, 14.3f), ("Shop", -14.3f, -14.3f) })
                 Box(b, root, new Vector3(x, 5f, z), new Vector3(14.59f, 10f, 14.65f), new Color(.6f, .6f, .65f));      // bank
             Box("Car", root, new Vector3(-2f, 0.91f, 14f), new Vector3(2.05f, 1.82f, 5.2f), Blue); // Models/Car.fbx: Mercedes-Benz GLS 580
-            Box("Taxi", root, new Vector3(14f, 0.75f, 2f), new Vector3(4.2f, 1.5f, 1.9f), Color.red);
-            Box("Van", root, new Vector3(-2f, 1f, -16f), new Vector3(2f, 2f, 4.6f), White);
-            Box("Delivery", root, new Vector3(-20f, 1.1f, -2f), new Vector3(5f, 2.2f, 2.1f), White);
-            Box("SportsCar", root, new Vector3(2f, 0.6f, 20f), new Vector3(1.9f, 1.2f, 4.2f), Color.red);
-            Box("LuxurySUV", root, new Vector3(-6.8f, 0.8f, 20f), new Vector3(1.9f, 1.6f, 4.4f), Dark);
+            Box("Roadster", root, new Vector3(23f, 0.625f, 2f), new Vector3(1.99f, 1.25f, 4.23f), Color.red, PrimitiveType.Cube, new Vector3(0, -90, 0)); // queued behind the bus
+            Box("Cybertruck", root, new Vector3(-2f, 0.95f, -16f), new Vector3(2.03f, 1.9f, 5.89f), White, PrimitiveType.Cube, new Vector3(0, 180, 0));
+            Box("Cybertruck", root, new Vector3(-20f, 0.95f, -2f), new Vector3(2.03f, 1.9f, 5.89f), White, PrimitiveType.Cube, new Vector3(0, 90, 0));
+            Box("Roadster", root, new Vector3(2f, 0.625f, 20f), new Vector3(1.99f, 1.25f, 4.23f), Color.red);
+            Box("Cybertruck", root, new Vector3(-6.8f, 0.95f, 20f), new Vector3(2.03f, 1.9f, 5.89f), Dark, PrimitiveType.Cube, new Vector3(0, 180, 0));
             foreach (var (x, z, dx, dz) in new[] { (5.5f, 12f, -1f, 0f), (-5.5f, -12f, 1f, 0f), (12f, -5.5f, 0f, 1f), (-12f, 5.5f, 0f, -1f) })
                 StreetLamp(root, new Vector3(x, 0, z), new Vector3(dx, 0, dz));
             Device<EnvSensor>(Box("EnvSensor", root, new Vector3(6, 3, -6), Vector3.one * 0.2f, Blue), "env-intersection-01", "Roadside weather sensor", "main crossroads", "temperature sensor");
@@ -643,6 +644,16 @@ namespace Twin.EditorTools
             var pole = new GameObject($"Signal{name}").transform;
             pole.SetParent(parent, false);
             pole.position = pos; pole.rotation = Quaternion.Euler(0, facingY, 0);
+            // Models/TrafficLight.prefab (trafic stop light): pole at the origin, arm along +x, lenses facing +z,
+            // so turning it 180 makes the lenses face -forward like the stand-in and swings the arm out over the lanes.
+            var model = FindModel("TrafficLight");
+            if (model != null)
+            {
+                var tl = (GameObject)PrefabUtility.InstantiatePrefab(model, pole);
+                tl.transform.SetPositionAndRotation(pos, pole.rotation * Quaternion.Euler(0, 180, 0));
+                Renderer Lens(string n) => tl.transform.Find("Body/" + n).GetComponent<Renderer>();
+                return new TrafficIntersection.Head { red = Lens("Lens_Red"), yellow = Lens("Lens_Yellow"), green = Lens("Lens_Green") };
+            }
             Box("Pole", pole, pos + Vector3.up * 1.75f, new Vector3(0.16f, 3.5f, 0.16f), Grey, PrimitiveType.Cylinder);
             var housing = Box("Housing", pole, pos + Vector3.up * 3.6f, new Vector3(0.5f, 1.4f, 0.4f), Dark);
             housing.transform.rotation = pole.rotation;

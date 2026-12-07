@@ -126,6 +126,10 @@ The sorting floor and the home use NVIDIA SimReady assets from [SimReady Central
 - **Home:** doors from [ForgeCAD's SimReady assets](https://huggingface.co/datasets/ForgeCAD/simready-assets) (CC-BY-4.0).
 
 The parked car and the self-driving car in the Parking and Traffic scenes are a Mercedes-Benz GLS 580 model (`Assets/Twin/Models/Car.fbx`, supplied by the team).
+The other cars are a Tesla Cybertruck (`Models/Cybertruck.prefab`), "Tesla Cybertruck" by [Lexyc16](https://sketchfab.com/3d-models/tesla-cybertruck-f12e67159f75486bb21213e573520612) (CC-BY-4.0),
+and a Tesla Roadster (`Models/Roadster.prefab`, textures cut to 512 px). The traffic signals are `Models/TrafficLight.prefab`, a trimmed "trafic stop light" model
+(bolts and the second head removed). The Roadster and traffic-light packs were supplied by the team; their licences are not recorded.
+The `.glb`/`.gltf` cars load through Unity's glTFast package (`com.unity.cloud.gltfast`).
 The home's front door (`Models/EntranceDoor.prefab`) is *Entrance Door* by Likhandristov Sergei (CC-BY-4.0, `Models/EntranceDoor/LICENSE.txt`).
 The bed (`Models/Bed.prefab`, from `Models/Bed/Bed_01.obj`), the grass (`Models/GrassPatch.prefab` and `Models/Grass/GrassGround.jpg`, baked from a realtime-grass pack)
 and the asphalt (`Models/Road/Asphalt.jpg`, cut from a road texture pack) were supplied by the team; their licences are not recorded.

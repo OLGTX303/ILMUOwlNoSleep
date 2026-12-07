@@ -1,0 +1,16 @@
+newmtl Material.001
+Kd 0.4 0.4 0.42
+newmtl Material.003
+Kd 0.15 0.02 0.02
+newmtl Material.004
+Kd 0.15 0.13 0.02
+newmtl Material.005
+Kd 0.02 0.15 0.04
+newmtl Material.006
+Kd 0.08 0.08 0.09
+newmtl Material.007
+Kd 0.45 0.46 0.48
+newmtl Material.008
+Kd 0.08 0.08 0.09
+newmtl None
+Kd 0.08 0.08 0.09
