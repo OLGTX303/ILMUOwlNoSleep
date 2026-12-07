@@ -1,0 +1,12 @@
+{
+  "algorithm": "license_plate_recognition",
+  "enabled": true,
+  "confidence_threshold": 0.55,
+  "simulated_latency_ms": 20,
+  "plate_text": {
+    "required_label": "license_plate",
+    "min_length": 4,
+    "max_length": 15,
+    "allowed_characters_regex": "A-Z0-9- "
+  }
+}
