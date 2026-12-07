@@ -5,16 +5,17 @@ over the MQTT contract in *Backend Interface Specification v0.1*, section 6.
 
 ## Setup (once)
 
-1. Unity Hub → **Add project from disk** → pick this `unity-twin` folder. Use Unity 2022.3 LTS or Unity 6.
-2. Get MQTTnet 4.3.7 into `Assets/Plugins` (run from the repo root):
+1. Unity Hub → **Add project from disk** → pick this `unity-twin` folder. Tested with Unity 6000.3.19f1 (URP 17.3).
+   MQTTnet 4.3.7 (MIT) is already in `Assets/Plugins`.
+2. Open a scene in `Assets/Twin/Scenes/` (already built), or rebuild with **Twin → Build Parking / Home / Traffic / Sorting Scene**.
+   **Twin → Setup URP Look** recreates the pipeline, sky and post-processing assets if they go missing.
+3. Press Play.
 
-   ```powershell
-   Invoke-WebRequest https://www.nuget.org/api/v2/package/MQTTnet/4.3.7.1207 -OutFile $env:TEMP\mqttnet.zip; Expand-Archive $env:TEMP\mqttnet.zip $env:TEMP\mqttnet -Force; Copy-Item $env:TEMP\mqttnet\lib\netstandard2.1\MQTTnet.dll unity-twin\Assets\Plugins\
-   ```
-
-3. Unity 6 only: **Edit → Project Settings → Player → Active Input Handling = Both** (the scripts use the legacy `Input` class).
-4. Menu **Twin → Build Parking / Home / Traffic / Sorting Scene**. Each one writes `Assets/Twin/Scenes/<Name>.unity`.
-5. Press Play.
+| Parking | Traffic | Traffic, FSD view (F) |
+|---|---|---|
+| ![](Docs/Parking_main.png) | ![](Docs/Traffic_main.png) | ![](Docs/Traffic_fsd.png) |
+| **Home** | **Sorting** | **Parking, FSD view** |
+| ![](Docs/Home_main.png) | ![](Docs/Sorting_main.png) | ![](Docs/Parking_fsd.png) |
 
 Without a broker the scene still runs: the status bar says `MQTT: offline`. To drive devices from the
 click panel without Member A's backend, clear **Backend Url** on the `Twin` object (commands then run locally).
@@ -54,11 +55,17 @@ so an agent can move the camera. Both topics are proposed by C and are not in sp
 can call, e.g. "open the car park gate" or "stop the robot arm now". Set the AI index fields in each
 device's inspector; the scene builder fills them in for the generated scenes.
 
-## Real models (CC0 / open source)
+## Models and look
 
-The builder swaps any greybox part for a model named after it in `Assets/Twin/Models/`
-(`.prefab`, `.fbx`, `.obj`; `.glb`/`.gltf` need the glTFast package). The model is scaled to fit the
-greybox size, and the device scripts and IDs stay the same. Rebuild the scene after adding models.
+Bundled CC0 Kenney kits live in `Assets/Twin/Models/Kenney/<kit>/` (car, city commercial/roads/suburban,
+furniture, nature; licence files included). The `Kenney` table in `TwinSceneBuilder.cs` maps part names to them
+(`Car` → sedan, `Sofa` → loungeSofa, ...). A file named after the part in `Assets/Twin/Models/`
+(`.prefab`, `.fbx`, `.obj`) overrides the bundled one. Models are scaled into the greybox slot, stand on its floor,
+and turn 90° when their long side doesn't match the slot. Device scripts and IDs stay the same; rebuild the scene
+after changing models. Rendering is URP: soft-shadow sun, procedural sky, haze, ACES tonemapping, bloom, SSAO, SMAA.
+The renders above were captured through the Unity MCP relay (`relay_win.exe`) from the built scenes.
+
+To add or replace models, use these names:
 
 | Name to save as | Used in | Good free source (commercial use allowed) |
 |---|---|---|
@@ -81,6 +88,7 @@ replace these with models of the real equipment and keep the same names.
 | Left click on a device | Panel: live state + action buttons + JSON parameters |
 | Panel → Focus | Fly to the device (micro view) |
 | Tab | Back to the overview (macro view) |
+| F | Toggle FSD-style view: dark world, white vehicles, smart devices glowing cyan |
 
 ## Files
 
@@ -148,4 +156,5 @@ IDs are set in each component's **Device Id** field. If A's registry uses differ
 - **WebGL / embedding in Member D's web page.** WebGL has no raw TCP, so `TwinBridge` would need MQTT over WebSocket through a JavaScript plugin. Standalone build works today.
 - **Web app inside the 3D scene (spec 3.x.4).** Needs a web-view plugin, or D's page wrapping the twin instead. Not started.
 - **Command REST body.** `DeviceInspector` posts `{"action","parameters","requested_by"}` to `POST /api/v1/devices/{id}/commands`; confirm with Member A.
-- **1:1 models.** Scenes are greybox primitives. Replace meshes with real models and keep the device components.
+- **1:1 models.** Props are stylised Kenney models; devices (barrier, signals, conveyor, robot arm) are still primitives. Replace with models of the real equipment and keep the device components.
+- **Gaussian splatting.** Needs a capture of the real site (phone video → Postshot / Luma / Polycam `.ply`) plus the MIT *UnityGaussianSplatting* package (D3D12/Vulkan). Devices would sit on top of the splat as they do now.

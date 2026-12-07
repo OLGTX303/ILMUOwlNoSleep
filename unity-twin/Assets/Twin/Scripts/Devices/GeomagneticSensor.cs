@@ -33,7 +33,7 @@ namespace Twin.Devices
             occupied = v; Paint(); StateChanged();
         }
 
-        void Paint() { if (indicator != null) indicator.material.color = occupied ? Color.red : Color.green; }
+        void Paint() { if (indicator != null) indicator.material.color = occupied ? new Color(.85f, .2f, .2f) : new Color(.2f, .62f, .35f); }
 
         public override void Readings(JObject r) => r["occupied"] = Envelope.Reading(occupied ? 1 : 0, "bool");
         public override JObject State() => new JObject { ["occupied"] = occupied };

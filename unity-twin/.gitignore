@@ -14,3 +14,5 @@ crashlytics-build.properties
 # dotnet contract check
 Tests/**/bin/
 Tests/**/obj/
+/.vscode/
+/*.slnx
