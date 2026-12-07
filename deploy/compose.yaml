@@ -35,9 +35,9 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:8090:80"
-    # Sign-in secrets live only on the server (gitignored): deploy/.env holds ILMU_SESSION (random),
-    # deploy/htpasswd the login, one line user:hash from: openssl passwd -apr1
-    environment: { ILMU_SESSION: "${ILMU_SESSION:?set ILMU_SESSION in deploy/.env}" }
-    volumes:
-      - ./htpasswd:/etc/nginx/ilmu.htpasswd:ro
+    # Sign-in secrets live only on the server in deploy/.env (gitignored): ILMU_SESSION=<openssl rand -hex 32>,
+    # ILMU_LOGIN=<printf user:password | base64>
+    environment:
+      ILMU_SESSION: "${ILMU_SESSION:?set ILMU_SESSION in deploy/.env}"
+      ILMU_LOGIN: "${ILMU_LOGIN:?set ILMU_LOGIN in deploy/.env}"
     depends_on: [backend-a, ai-engine, twin-bridge]
