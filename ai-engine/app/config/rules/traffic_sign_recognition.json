@@ -1,0 +1,14 @@
+{
+  "algorithm": "traffic_sign_recognition",
+  "enabled": true,
+  "confidence_threshold": 0.55,
+  "simulated_latency_ms": 20,
+  "rules": {
+    "stop": true,
+    "yield": true,
+    "speed_limit": true,
+    "no_entry": true,
+    "pedestrian_crossing": true,
+    "traffic_light": true
+  }
+}

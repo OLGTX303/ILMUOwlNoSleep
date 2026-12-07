@@ -1,0 +1,12 @@
+{
+  "algorithm": "vehicle_detection",
+  "enabled": true,
+  "confidence_threshold": 0.55,
+  "simulated_latency_ms": 20,
+  "rules": {
+    "car": true,
+    "motorcycle": true,
+    "bus": true,
+    "truck": true
+  }
+}
