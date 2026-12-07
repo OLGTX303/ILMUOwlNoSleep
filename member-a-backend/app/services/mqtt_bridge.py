@@ -137,6 +137,8 @@ class MqttBridge:
             return
         try:
             acknowledgment, state = self.command_handler(message.topic, payload)
+            if acknowledgment is None:
+                return
             scenario_id = str(acknowledgment.get("scenario_id", "unknown"))
             device_id = str(acknowledgment.get("device_id", "unknown"))
             self._publish(client, f"{self.topic_root}/{scenario_id}/devices/{device_id}/acks", acknowledgment, qos=1)

@@ -219,7 +219,10 @@ def handle_mqtt_command(topic: str, payload: dict[str, Any]) -> tuple[dict[str, 
         return PROCESSED_COMMANDS[command_id]
     device_id = str(payload.get("device_id", topic.split("/")[-2]))
     device = DEVICES.get(device_id)
-    scenario_id = str(payload.get("scenario_id", device["scenario_id"] if device else "unknown"))
+    if device is None:
+        # Not ours (e.g. a Unity twin device on the shared broker): stay silent, its owner acks it.
+        return None, None
+    scenario_id = str(payload.get("scenario_id", device["scenario_id"]))
     ack: dict[str, Any] = {"schema_version": "1.0", "command_id": command_id, "device_id": device_id, "scenario_id": scenario_id, "occurred_at": utc_now(), "simulation": True}
     state_event = None
     if not command_id or not device or scenario_id != device["scenario_id"]:
