@@ -186,8 +186,7 @@ namespace Twin
             foreach (var d in devices.Values)
             {
                 var r = new JObject();
-                d.Readings(r);
-                if (!r.HasValues) continue;
+                d.Readings(r); // actuators send empty readings: a heartbeat, so consumers see them as live (D's bridge needs fresh telemetry before it sends commands)
                 sequence.TryGetValue(d.deviceId, out var s);
                 sequence[d.deviceId] = ++s;
                 Publish(Topics.Telemetry(scenarioId, d.deviceId), Envelope.Telemetry(scenarioId, d.deviceId, s, r), false);
