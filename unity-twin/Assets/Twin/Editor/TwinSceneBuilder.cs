@@ -37,7 +37,7 @@ namespace Twin.EditorTools
                 placed++;
             }
             var booth = Box("GuardBooth", root, new Vector3(-8.5f, 2f, -12.4f), new Vector3(4.4f, 4f, 4.4f), White); // set back from the gate, clear of the display board
-            Device<EnvSensor>(Box("EnvSensor", booth.transform, new Vector3(0, 0.55f, 0), Vector3.one * 0.1f, Blue), "env-parking-01", "Car park weather sensor", "guard booth", "temperature sensor", "humidity sensor");
+            var parkEnv = Device<EnvSensor>(Box("EnvSensor", booth.transform, new Vector3(0, 0.55f, 0), Vector3.one * 0.1f, Blue), "env-parking-01", "Car park weather sensor", "guard booth", "temperature sensor", "humidity sensor");
 
             // ETC barrier: arm pivots at the post top.
             var gate = new GameObject("Gate"); gate.transform.SetParent(root); gate.transform.position = new Vector3(-4, 0, -10);
@@ -55,6 +55,7 @@ namespace Twin.EditorTools
             Box("Pole", board.transform, new Vector3(-9.5f, 1f, -10), new Vector3(0.15f, 2f, 0.15f), Grey);
             var tm = Text(board.transform, new Vector3(-9.5f, 2.5f, -10.15f), "FREE");
             Device<ParkingDisplay>(board, "display-entry-01", "Entrance display", "car park entrance", "LED screen", "sign", "free space board").text = tm;
+            AlarmAt(root, "alarm-entrance-01", "Entrance alarm beacon", "car park entrance", new Vector3(-10.7f, 3f, -10f), parkEnv, "alarm", "beacon", "warning light"); // on the display board
 
             // 2 rows x 4 spaces, each one geomagnetic sensor (space turns red when occupied).
             int n = 1;
@@ -207,7 +208,8 @@ namespace Twin.EditorTools
             var hum = Box("Humidifier", root, new Vector3(-1f, 0.25f, 4f), new Vector3(0.3f, 0.5f, 0.3f), White, PrimitiveType.Cylinder);
             Device<ParticleDevice>(hum, "humidifier-bedroom-01", "Bedroom humidifier", "bedroom", "mister", "diffuser").effect = Particles(hum.transform, new Color(1, 1, 1, .6f), Vector3.up);
 
-            Device<EnvSensor>(Box("EnvSensor", root, new Vector3(-0.11f, 1.1f, -2.2f), new Vector3(0.04f, 0.12f, 0.08f), White), "env-living-01", "Living room climate sensor", "living room", "thermometer", "temperature sensor");
+            var homeEnv = Device<EnvSensor>(Box("EnvSensor", root, new Vector3(-0.11f, 1.1f, -2.2f), new Vector3(0.04f, 0.12f, 0.08f), White), "env-living-01", "Living room climate sensor", "living room", "thermometer", "temperature sensor");
+            AlarmAt(root, "alarm-kitchen-01", "Kitchen fire alarm", "kitchen", new Vector3(2.5f, 1.5f, 0f), homeEnv, "smoke alarm", "fire alarm");
             Cam(root, "camera-door-01", "Front door camera", "front door", new Vector3(5.2f, 1.25f, -3.3f), new Vector3(8f, 0.8f, -2.2f)); // doorbell cam beside the front door
             End("Home");
         }
@@ -276,6 +278,7 @@ namespace Twin.EditorTools
             Neon(root, "NeonSign", new Vector3(-9f, 1.5f, -6.2f), new Vector3(5f, 0.3f, 0.05f), new Color(.1f, .8f, 1f));
             var egoT = Ego(root, "Main crossroads, north exit", 25, 6f, new[] { new Vector3(2, 0, -29), new Vector3(2, 0, -7), new Vector3(2, 0, 29) });
             egoT.signal = ti; egoT.signalStopIndex = 1;
+            root.gameObject.AddComponent<TrafficFlow>().signal = ti; // parked vehicles on the roads drive and obey the signals
             Cam(root, "camera-intersection-01", "Intersection camera", "main crossroads", new Vector3(-7, 7, -7), Vector3.zero);
             End("Traffic");
         }
@@ -337,7 +340,9 @@ namespace Twin.EditorTools
             Box("OfficeChair", root, new Vector3(-3.5f, 0.5f, -3.7f), new Vector3(0.6f, 1f, 0.6f), Dark);
             Box("Trashcan", root, new Vector3(-2.4f, 0.25f, -4.6f), new Vector3(0.3f, 0.5f, 0.3f), Grey);
 
-            Device<EnvSensor>(Box("EnvSensor", root, new Vector3(-4.1f, 0.86f, -4.7f), new Vector3(0.12f, 0.12f, 0.06f), White), "env-workshop-01", "Workshop climate sensor", "workshop", "temperature sensor");
+            var shopEnv = Device<EnvSensor>(Box("EnvSensor", root, new Vector3(-4.1f, 0.86f, -4.7f), new Vector3(0.12f, 0.12f, 0.06f), White), "env-workshop-01", "Workshop climate sensor", "workshop", "temperature sensor");
+            AlarmAt(root, "alarm-line-01", "Sorting line alarm", "sorting line", new Vector3(-1.5f, 1.32f, -4.5f), shopEnv, "beacon", "siren", "andon");
+            Tank(root, new Vector3(-5.6f, 0f, -2.6f));
             Cam(root, "camera-sorting-01", "Sorting line camera", "sorting line", new Vector3(-1.2f, 4, -6.2f), new Vector3(0.8f, 0.8f, 0));
             End("Sorting");
         }
@@ -660,6 +665,40 @@ namespace Twin.EditorTools
             var shape = ps.shape; shape.angle = 15f;
             go.GetComponent<ParticleSystemRenderer>().sharedMaterial = AssetDatabase.GetBuiltinExtraResource<Material>("Default-ParticleSystem.mat");
             return ps;
+        }
+
+        // Alarm beacon: red dome + flashing point light; raised by over-temperature on `watch`, an arm e-stop, or a command.
+        static void AlarmAt(Transform root, string id, string title, string location, Vector3 pos, EnvSensor watch, params string[] aliases)
+        {
+            Physics.SyncTransforms(); // sit on whatever is below (booth roof, wall top, panel), not a guessed height
+            if (Physics.Raycast(pos + Vector3.up * 1.5f, Vector3.down, out var hit, 3f)) pos.y = hit.point.y;
+            var go = new GameObject(id); go.transform.SetParent(root, false); go.transform.position = pos;
+            Box("AlarmBase", go.transform, pos + Vector3.up * 0.03f, new Vector3(0.22f, 0.06f, 0.22f), Grey, PrimitiveType.Cylinder);
+            var dome = Box("AlarmBeacon", go.transform, pos + Vector3.up * 0.14f, new Vector3(0.18f, 0.18f, 0.18f), new Color(.45f, .1f, .1f), PrimitiveType.Sphere);
+            var l = new GameObject("Flash").AddComponent<Light>(); l.transform.SetParent(go.transform, false); l.transform.position = pos + Vector3.up * 0.35f;
+            l.type = LightType.Point; l.color = Color.red; l.range = 6f; l.enabled = false;
+            var a = Device<Alarm>(go, id, title, location, aliases.Length > 0 ? aliases : new[] { "alarm", "siren", "beacon" });
+            a.beacon = dome.GetComponent<Renderer>(); a.flash = l; a.watch = watch;
+        }
+
+        // Wash-water tank: clear acrylic shell, blue water box scaled with the level, pump on the side.
+        static void Tank(Transform root, Vector3 at)
+        {
+            var go = new GameObject("WaterTank"); go.transform.SetParent(root, false); go.transform.position = at;
+            var shell = Box("TankShell", go.transform, at + Vector3.up * 0.8f, new Vector3(1.0f, 1.6f, 1.0f), new Color(.8f, .9f, 1f), PrimitiveType.Cylinder);
+            var sm = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            sm.SetFloat("_Surface", 1); sm.SetFloat("_Blend", 0); sm.SetOverrideTag("RenderType", "Transparent");
+            sm.renderQueue = 3000; sm.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha); sm.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            sm.SetInt("_ZWrite", 0); sm.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); sm.SetColor("_BaseColor", new Color(.85f, .95f, 1f, .25f));
+            AssetDatabase.CreateAsset(sm, "Assets/Twin/Generated/TankGlass.mat");
+            shell.GetComponent<Renderer>().sharedMaterial = sm;
+            var waterRoot = new GameObject("WaterLevel").transform; waterRoot.SetParent(go.transform, false); waterRoot.position = at;
+            var water = Box("Water", waterRoot, at + Vector3.up * 0.25f, new Vector3(0.9f, 0.5f, 0.9f), new Color(.15f, .45f, .9f), PrimitiveType.Cylinder);
+            Object.DestroyImmediate(water.GetComponent<Collider>());
+            Box("Pump", go.transform, at + new Vector3(0.75f, 0.2f, 0), new Vector3(0.35f, 0.4f, 0.3f), Blue);
+            Box("Pipe", go.transform, at + new Vector3(0.62f, 1.0f, 0), new Vector3(0.06f, 1.6f, 0.06f), Grey, PrimitiveType.Cylinder);
+            var t = Device<WaterTank>(go, "tank-wash-01", "Wash-water tank", "workshop", "tank", "water tank", "pump", "water pump");
+            t.water = water.transform; t.height = 1.55f;
         }
 
         // `count` painted 3 m bays (lines only, no sensors), first bay centred on x0, all centred on z.

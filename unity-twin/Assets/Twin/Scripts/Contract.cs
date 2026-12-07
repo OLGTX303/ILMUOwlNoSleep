@@ -26,6 +26,11 @@ namespace Twin
         public static string JointTarget(string s, string d) => $"{Root}/{s}/devices/{d}/joints/target";
         public static string JointState(string s, string d) => $"{Root}/{s}/devices/{d}/joints/state";
         public static string AllJointStates(string s) => $"{Root}/{s}/devices/+/joints/state";
+        // Twin mode (proposed by C): a physical device, or a gateway relaying one, publishes its readings here and the
+        // twin device mirrors them instead of simulating. JPEG frames of the virtual cameras, base64, for live preview + AI.
+        public static string Physical(string s, string d) => $"{Root}/{s}/devices/{d}/physical";
+        public static string AllPhysical(string s) => $"{Root}/{s}/devices/+/physical";
+        public static string CameraFrame(string s, string d) => $"{Root}/{s}/cameras/{d}/frame";
 
         // Topic components must not contain '/', '+' or '#' (spec section 6).
         public static bool ValidId(string id) =>
@@ -120,6 +125,7 @@ namespace Twin
     public sealed class Command
     {
         public string CommandId, DeviceId, Action, RequestedBy;
+        public DateTime? IssuedAt;
         public JObject Parameters = new JObject();
         public DateTime? ExpiresAt;
 
@@ -149,6 +155,10 @@ namespace Twin
                 RequestedBy = (string)o["requested_by"],
                 Parameters = o["parameters"] as JObject ?? new JObject(),
             };
+            var iss = (string)o["issued_at"];
+            if (!string.IsNullOrEmpty(iss) && DateTime.TryParse(iss, CultureInfo.InvariantCulture,
+                    DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var ti))
+                c.IssuedAt = ti;
             var exp = (string)o["expires_at"];
             if (!string.IsNullOrEmpty(exp) && DateTime.TryParse(exp, CultureInfo.InvariantCulture,
                     DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var t))

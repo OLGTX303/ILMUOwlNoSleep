@@ -46,6 +46,7 @@ namespace Twin.Devices
         [NonSerialized] public readonly float[] target = new float[6];
         float realAt = -1, publishTimer;
         bool estop;
+        public bool EmergencyStopped => estop;
         int cycles;
         Transform held;
         Coroutine loop;

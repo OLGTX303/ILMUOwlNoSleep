@@ -21,6 +21,43 @@ namespace Twin
         public string[] aliases = Array.Empty<string>();
         [TextArea] public string description;
 
+        [Header("Network (simulated radio link to the scenario gateway)")]
+        [Tooltip("Empty = default for this kind of device (see DefaultProtocol).")]
+        public string protocol = "";
+
+        // ponytail: one fixed protocol per device kind; set `protocol` on a device to override.
+        static readonly System.Collections.Generic.Dictionary<string, string> DefaultProtocol = new System.Collections.Generic.Dictionary<string, string>
+        {
+            ["EnvSensor"] = "ZigBee", ["LightSwitch"] = "ZigBee", ["Curtain"] = "ZigBee", ["Alarm"] = "Z-Wave",
+            ["ParticleDevice"] = "BLE", ["GeomagneticSensor"] = "LoRa", ["WaterTank"] = "LoRa", ["Barrier"] = "NB-IoT",
+            ["TrafficIntersection"] = "NB-IoT", ["ParkingDisplay"] = "Wi-Fi", ["TwinCamera"] = "Wi-Fi", ["Conveyor"] = "Wi-Fi",
+            ["Agv"] = "Wi-Fi", ["SoArm101"] = "BLE",
+        };
+        public string Protocol => !string.IsNullOrEmpty(protocol) ? protocol : DefaultProtocol.TryGetValue(GetType().Name, out var p) ? p : "Wi-Fi";
+
+        // Stable EUI-64 from the device_id (FNV-1a), so the address survives rebuilds.
+        public string IeeeAddress
+        {
+            get
+            {
+                ulong h = 14695981039346656037UL;
+                foreach (var ch in deviceId ?? "") { h ^= ch; h *= 1099511628211UL; }
+                var b = BitConverter.GetBytes(h);
+                return $"00:12:4B:{b[0]:X2}:{b[1]:X2}:{b[2]:X2}:{b[3]:X2}:{b[4]:X2}";
+            }
+        }
+
+        // Signal strength falls off with distance from the gateway (scene origin): -40 dBm next to it, floor -95.
+        public int Rssi => Mathf.Clamp(-40 - Mathf.RoundToInt(transform.position.magnitude * 1.5f), -95, -40);
+
+        // Twin mode: readings from the physical counterpart (devices/{id}/physical). While they keep arriving
+        // (within 10 s) the device mirrors them and reports data_source "physical"; otherwise it simulates.
+        float physicalUntil = -1f;
+        public bool Synced => Time.time < physicalUntil;
+        public void ReceivePhysical(JObject readings) { physicalUntil = Time.time + 10f; Physical(readings); }
+        protected virtual void Physical(JObject readings) { }
+        public virtual string DataSource => Synced ? "physical" : "scene";
+
         // Actions this device accepts; also drives the click panel buttons.
         public virtual string[] Actions => Array.Empty<string>();
 
@@ -88,6 +125,7 @@ namespace Twin
                 ["position"] = new JObject { ["x"] = Math.Round(pos.x, 2), ["y"] = Math.Round(pos.y, 2), ["z"] = Math.Round(pos.z, 2) },
                 ["actions"] = actions,
                 ["readings"] = readings,
+                ["network"] = new JObject { ["protocol"] = Protocol, ["ieee_address"] = IeeeAddress, ["parent"] = "gateway-" + (TwinBridge.Instance != null ? TwinBridge.Instance.scenarioId : "twin"), ["rssi_dbm"] = Rssi },
                 ["state"] = State(),
             };
         }

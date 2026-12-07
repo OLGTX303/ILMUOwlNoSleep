@@ -16,6 +16,8 @@ namespace Twin
 
         public static bool LampsOn { get; private set; }
         public static float Hour { get; private set; } = 12;
+        // 0 at night, 1 at noon: drives the simulated light sensors.
+        public static float Daylight => Mathf.Clamp01(Mathf.Sin((Hour - 6f) / 12f * Mathf.PI));
         public static string Phase => Hour < 5 || Hour >= 20.5f ? "Night" : Hour < 10.5f ? "Morning" : Hour < 13.5f ? "Noon" : Hour < 17.5f ? "Afternoon" : "Evening";
 
         static readonly float[] Presets = { -1, 7.5f, 12.5f, 15.5f, 18.8f, 22.5f };

@@ -79,6 +79,7 @@ namespace Twin.Devices
         }
 
         public string NorthSouth => ns;
+        public string EastWest => ew;
 
         static int Code(string s) => s == "red" ? 0 : s == "yellow" ? 1 : 2;
 
@@ -86,6 +87,8 @@ namespace Twin.Devices
         {
             r["ns_phase"] = Envelope.Reading(Code(ns), "0=red,1=yellow,2=green");
             r["ew_phase"] = Envelope.Reading(Code(ew), "0=red,1=yellow,2=green");
+            r["vehicles_waiting"] = Envelope.Reading(TrafficFlow.Waiting, "count");
+            r["vehicles_passed"] = Envelope.Reading(TrafficFlow.Passed, "count");
         }
 
         public override JObject State() => new JObject

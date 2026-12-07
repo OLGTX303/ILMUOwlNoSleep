@@ -34,6 +34,16 @@ namespace Twin
 
         public void Home() => FlyTo(homePos, homeRot);
 
+        // Zone preset: frame a group of objects (devices sharing a location).
+        public void FocusBounds(Bounds b)
+        {
+            float dist = Mathf.Max(3f, b.extents.magnitude * 2.2f);
+            var dir = transform.position - b.center; dir.y = 0;
+            dir = dir.sqrMagnitude < 0.01f ? -Vector3.forward : dir.normalized;
+            var pos = b.center + dir * dist + Vector3.up * dist * 0.6f;
+            FlyTo(pos, Quaternion.LookRotation(b.center - pos));
+        }
+
         void FlyTo(Vector3 p, Quaternion r)
         {
             flyFromPos = transform.position; flyFromRot = transform.rotation;

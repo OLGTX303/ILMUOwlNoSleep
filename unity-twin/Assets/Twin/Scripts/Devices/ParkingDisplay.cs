@@ -9,7 +9,11 @@ namespace Twin.Devices
     public class ParkingDisplay : TwinDevice
     {
         public TextMesh text;
-        string custom;
+        string custom, flash;
+        float flashUntil;
+
+        // Temporary message (ETC welcome); the display returns to what it showed before.
+        public void Flash(string message, float seconds) { flash = message; flashUntil = Time.time + seconds; Update(); StateChanged(); }
 
         public override string[] Actions => new[] { "show_text", "auto" };
         public override string Summary => "LED display at the car-park entrance showing free spaces or a custom message.";
@@ -29,7 +33,7 @@ namespace Twin.Devices
         int Free => FindObjectsByType<GeomagneticSensor>(FindObjectsSortMode.None).Count(s => !s.occupied);
         int Total => FindObjectsByType<GeomagneticSensor>(FindObjectsSortMode.None).Length;
 
-        void Update() { if (text != null) text.text = custom ?? $"FREE {Free}/{Total}"; }
+        void Update() { if (text != null) text.text = Time.time < flashUntil ? flash : custom ?? $"FREE {Free}/{Total}"; }
 
         public override void Readings(JObject r)
         {

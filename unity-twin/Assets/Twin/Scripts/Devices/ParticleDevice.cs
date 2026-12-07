@@ -25,6 +25,7 @@ namespace Twin.Devices
             if (on) effect.Play(); else effect.Stop();
         }
 
+        // ponytail: the effect on the room is in EnvSensor (AC cools and dries, humidifier humidifies, by device_id prefix).
         public override void Readings(JObject r) => r["power"] = Envelope.Reading(on ? 1 : 0, "bool");
         public override JObject State() => new JObject { ["power"] = on ? "on" : "off" };
     }

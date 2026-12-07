@@ -30,6 +30,18 @@ namespace Twin
         public float telemetryInterval = 2f;
 
         public bool Connected => client != null && client.IsConnected;
+        // Simulation = offline, every reading generated in the scene. Twin = online over MQTT; devices with a live
+        // physical feed mirror it. Switches automatically when the broker comes and goes.
+        public string Mode => Connected ? "twin" : "simulation";
+        public float LastLatencyMs { get; private set; } = -1f;
+
+        // Packet debug log (L key): last 40 MQTT messages in and out.
+        public readonly LinkedList<string> Packets = new LinkedList<string>();
+        void LogPacket(string dir, string topic, int bytes)
+        {
+            Packets.AddFirst($"{DateTime.Now:HH:mm:ss.fff} {dir} {topic.Substring(Math.Min(topic.Length, topic.IndexOf('/', 12) + 1))} {bytes} B");
+            if (Packets.Count > 40) Packets.RemoveLast();
+        }
         public IReadOnlyDictionary<string, TwinDevice> Devices => devices;
 
         IMqttClient client;
@@ -38,6 +50,7 @@ namespace Twin
         volatile bool reconnect;
         readonly Dictionary<string, TwinDevice> devices = new Dictionary<string, TwinDevice>();
         readonly Dictionary<string, long> sequence = new Dictionary<string, long>();
+        readonly Dictionary<string, string> lastSource = new Dictionary<string, string>(); // republish state when a device switches simulated <-> physical
         readonly ConcurrentQueue<(string topic, string payload)> inbox = new ConcurrentQueue<(string, string)>(); // MQTT thread -> main thread
         readonly SeenSet seen = new SeenSet();
 
@@ -74,6 +87,8 @@ namespace Twin
                     .WithTopicFilter(f => f.WithTopic(Topics.View(scenarioId))
                         .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce))
                     .WithTopicFilter(f => f.WithTopic(Topics.AllJointStates(scenarioId))
+                        .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtMostOnce))
+                    .WithTopicFilter(f => f.WithTopic(Topics.AllPhysical(scenarioId))
                         .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtMostOnce))
                     .Build());
                 Debug.Log("[Twin] MQTT connected");
@@ -133,11 +148,21 @@ namespace Twin
         {
             while (inbox.TryDequeue(out var m))
             {
+                LogPacket("IN ", m.topic, m.payload.Length);
                 if (m.topic == Topics.View(scenarioId)) HandleView(m.payload);
+                else if (m.topic.EndsWith("/physical")) PhysicalFeed(m.topic, m.payload);
                 else if (m.topic.EndsWith("/joints/state")) JointState(m.topic, m.payload);
                 else Handle(Command.Parse(m.payload));
             }
             if (reconnect) { reconnect = false; _ = ConnectLoop(); }
+        }
+
+        // Readings from a physical device (or its gateway): {"readings":{"temperature":{"value":22.1,"unit":"Cel"}}} or flat {"temperature":22.1}.
+        void PhysicalFeed(string topic, string payload)
+        {
+            var id = topic.Split('/')[4];
+            if (!devices.TryGetValue(id, out var d)) return;
+            try { var o = JObject.Parse(payload); d.ReceivePhysical(o["readings"] as JObject ?? o); } catch (JsonException) { }
         }
 
         // Measured joints from a real robot (soarm-bridge) -> the matching twin arm.
@@ -164,7 +189,8 @@ namespace Twin
             var why = d.Reject(c.Action, c.Parameters);
             if (why != null) { Ack(c, "rejected", why); return; }
 
-            Ack(c, "accepted", "Command queued in scene");
+            if (c.IssuedAt.HasValue) LastLatencyMs = (float)(DateTime.UtcNow - c.IssuedAt.Value).TotalMilliseconds;
+            Ack(c, "accepted", c.IssuedAt.HasValue ? $"Command queued in scene, {Mathf.Max(0, LastLatencyMs):F0} ms after issue" : "Command queued in scene");
             StartCoroutine(RunAndComplete(d, c));
         }
 
@@ -186,6 +212,7 @@ namespace Twin
             foreach (var d in devices.Values)
             {
                 var r = new JObject();
+                if (!lastSource.TryGetValue(d.deviceId, out var src) || src != d.DataSource) { lastSource[d.deviceId] = d.DataSource; PublishState(d); }
                 d.Readings(r); // actuators send empty readings: a heartbeat, so consumers see them as live (D's bridge needs fresh telemetry before it sends commands)
                 sequence.TryGetValue(d.deviceId, out var s);
                 sequence[d.deviceId] = ++s;
@@ -193,15 +220,21 @@ namespace Twin
             }
         }
 
-        public void PublishState(TwinDevice d) =>
-            Publish(Topics.State(scenarioId, d.deviceId), Envelope.State(scenarioId, d.deviceId, true, d.State()), true);
+        public void PublishState(TwinDevice d)
+        {
+            var st = d.State();
+            st["data_source"] = d.DataSource;
+            Publish(Topics.State(scenarioId, d.deviceId), Envelope.State(scenarioId, d.deviceId, true, st), true);
+        }
 
         public void Publish(string topic, JObject payload, bool retain)
         {
             if (!Connected) return; // ponytail: dropped while offline; add an outbox if A needs gap-free telemetry
+            var body = payload.ToString(Formatting.None);
+            LogPacket("OUT", topic, body.Length);
             var msg = new MqttApplicationMessageBuilder()
                 .WithTopic(topic)
-                .WithPayload(payload.ToString(Formatting.None))
+                .WithPayload(body)
                 .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce)
                 .WithRetainFlag(retain)
                 .Build();

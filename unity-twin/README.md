@@ -198,6 +198,8 @@ evening → night → clock. Agents can set it with view action `time {hour}` or
 | Right mouse + move | Look around (roam mode) |
 | W A S D / Q E / Shift / scroll | Move / down-up / fast / dolly |
 | Left click on a device | Panel: live state + action buttons + JSON parameters |
+| 1 – 9 | Jump to a functional zone (listed on screen) |
+| L / G / O | MQTT packet log / radio network topology / open the web app for this scene |
 | Panel → Focus | Fly to the device (micro view) |
 | Tab | Back to the overview (macro view) |
 | F | Autopilot view: chase camera behind the ego car, blue path ribbon, chevrons, driving HUD |
@@ -237,26 +239,53 @@ On quit each device's retained state is republished with `online: false`.
 
 | scenario_id | device_id | Actions | Telemetry readings |
 |---|---|---|---|
-| smart-parking | `actuator-gate-01` | open, close | arm_angle (deg) |
+| smart-parking | `actuator-gate-01` | open, close, etc_pass {plate} | arm_angle (deg); state has last_plate |
 | smart-parking | `geomag-space-01` … `08` | — | occupied (bool) |
 | smart-parking | `display-entry-01` | show_text {text}, auto | free_spaces, total_spaces (count) |
-| smart-parking | `env-parking-01` | — | temperature (Cel), humidity (%), illuminance (lx) |
+| smart-parking | `env-parking-01` | set_source {scene, random, file} | temperature (Cel), humidity (%), illuminance (lx) |
+| smart-parking | `alarm-entrance-01` | trigger, clear, test | alarm (bool); state has active, cause |
 | smart-parking | `camera-entry-01` | capture | camera metadata topic |
-| smart-home | `light-living-01`, `light-kitchen-01`, `light-bedroom-01`, `light-bathroom-01` | on, off, toggle | power (bool) |
+| smart-home | `light-living-01`, `light-kitchen-01`, `light-bedroom-01`, `light-bathroom-01` | on, off, toggle, set_brightness {0–100} | power (bool), brightness (%) |
 | smart-home | `curtain-living-01` | open, close, set_position {position 0–100} | position (%) |
 | smart-home | `ac-living-01`, `humidifier-bedroom-01` | on, off | power (bool) |
-| smart-home | `env-living-01` | — | temperature, humidity, illuminance |
+| smart-home | `env-living-01` | set_source | temperature, humidity, illuminance |
+| smart-home | `alarm-kitchen-01` | trigger, clear, test | alarm (bool) |
 | smart-home | `camera-door-01` | capture | camera metadata topic |
-| smart-traffic | `signal-intersection-01` | auto, ns_green, ew_green, all_red | ns_phase, ew_phase (0 red, 1 yellow, 2 green); state has north/south/east/west |
-| smart-traffic | `env-intersection-01` | — | temperature, humidity, illuminance |
+| smart-traffic | `signal-intersection-01` | auto, ns_green, ew_green, all_red | ns_phase, ew_phase (0 red, 1 yellow, 2 green), vehicles_waiting, vehicles_passed; state has north/south/east/west |
+| smart-traffic | `env-intersection-01` | set_source | temperature, humidity, illuminance |
 | smart-traffic | `camera-intersection-01` | capture | camera metadata topic |
 | smart-sorting | `conveyor-01`, `conveyor-return-01`, `conveyor-transfer-01` | start, stop, set_speed {speed 0–3 m/s} | speed (m/s), running (bool) |
 | smart-sorting | `agv-01` | start, stop, go_to {station: rack-north, aisle, dispatch, charger} | battery (%), speed (m/s); state has state, loaded, position |
 | smart-sorting | `robot-arm-01` | start, stop, emergency_stop, reset, home, set_joints, gripper, set_link_mode | joint angles (deg), gripper (%), running, cycles, link_mode |
-| smart-sorting | `env-workshop-01` | — | temperature, humidity, illuminance |
+| smart-sorting | `env-workshop-01` | set_source | temperature, humidity, illuminance |
+| smart-sorting | `alarm-line-01` | trigger, clear, test | alarm (bool) |
+| smart-sorting | `tank-wash-01` | pump_on, pump_off | level (m), level_percent (%), pump (bool) |
 | smart-sorting | `camera-sorting-01` | capture | camera metadata topic |
 
 IDs are set in each component's **Device Id** field. If A's registry uses different IDs, change them there.
+
+## Requirement checklist (Member C, customer spec section III)
+
+Tested live with the web front end on 7 Dec 2026.
+
+| Requirement | How the twin meets it |
+|---|---|
+| III.1.1, 2.1.1 Unity scenes with sensors, actuators, alarms, cameras | Four scenes, 35 devices. Alarm beacons in parking, home and sorting. |
+| III.2.1.2 Roaming and quick view switching | WASD, mouse and Q/E roaming. Keys **1–9** jump to each functional zone (devices grouped by location). Tab gives the overview; clicking a device and then Focus gives the close-up. |
+| III.2.1.3 Environment responds to devices | `EnvSensor` source `scene`: a running AC cools toward 18 °C and dries the air, the humidifier raises humidity, lights and daylight set the lux level, all gradually. In the sorting workshop the pump raises the wash-water tank level and the drain lowers it. |
+| III.2.1.4 Random, file or scene data | `set_source` on every environment sensor: `scene`, `random`, or `file` (plays back `Resources/EnvPlayback.csv`). |
+| III.2.2.1 ZigBee, BLE, Wi-Fi, LoRa mapping | Each index entry has `network`: protocol (ZigBee, BLE, Wi-Fi, LoRa, NB-IoT, Z-Wave), a stable EUI-64 `ieee_address`, the parent gateway and RSSI. |
+| III.2.2.2 Simulation and twin modes, auto-detected | Simulation mode is offline: every reading is generated in the scene. Twin mode starts when the broker connects. A device that gets readings on `devices/{id}/physical` mirrors them and reports `data_source: physical`. It returns to simulation 10 s after they stop. |
+| III.2.3.1 Upload, packet debugging, topology | Telemetry, state and acks go over MQTT. **L** shows the last 40 MQTT packets. **G** draws the radio topology (device to gateway lines, coloured by protocol, with IEEE address and RSSI). |
+| III.2.3.2 Control in under 1 s | Commands are acked `accepted` with their latency (e.g. "3 ms after issue"). The status bar shows the last command's latency. |
+| III.2.3.3 Integration into configuration apps | The retained scene index (actions with JSON Schema, units, protocol) is consumed by Member D's twin page and SCADA tools. |
+| III.2.4.1 Unity camera streaming to the middleware | `cameras/{id}/frame`: base64 JPEG at about 2 fps (640×360). The twin-bridge re-serves it as EventSource (`/scenes/{s}/cameras/{id}/stream`), and the web page plays it with boxes drawn over it. |
+| B: map Unity objects to 2D boxes | Camera metadata and frames carry `objects`: targets inside the frustum and not occluded (raycast). Each has a pixel box `{object_id,label,x,y,width,height}` in Member B's input format, plus world position, distance and device state. Parcels carry their sort `category`. |
+| III.3.1 Parking | Guard booth, bays, geomagnetic sensors, LED display, ETC barrier. `etc_pass {plate}` shows the plate, raises the arm, then lowers it. |
+| III.3.2 Home | Living room, bedroom, kitchen and bathroom. Lights (dimmable), curtain, AC airflow, humidifier mist and a kitchen fire alarm. |
+| III.3.3 Traffic | A four-way intersection with synchronized heads. `TrafficFlow` vehicles queue at red and drive on green. Remote overrides are available. |
+| III.3.4 Sorting | Conveyors, the SO-101 arm doing pick and place, colour-labelled parcels, and an AGV. E-stop raises the line alarm. Macro and micro views use zones and Focus. |
+| III.3.x.4 Web app with the scene | **O** opens Member D's scenario page, which shows the live camera, device data and controls. An embedded web view inside Unity is not done (it needs a plugin). |
 
 ## Member C answers to the spec's checklist (section 13)
 
@@ -267,11 +296,10 @@ IDs are set in each component's **Device Id** field. If A's registry uses differ
 | Telemetry ownership | C produces scene-coupled readings, all flagged `simulation: true`. |
 | MQTT details | Topics and QoS 1 exactly as spec section 6; MQTT 3.1.1 over TCP 1883. No browser MQTT needed by C. |
 | Ack and state | C sends accepted → completed (or rejected / expired); duplicate `command_id` never runs twice. State is retained. |
-| Camera | Metadata topic at 1 Hz with `image_ref = sim://camera/{device_id}/frame-NNNNN`; no raw frames sent yet. |
+| Camera | Metadata topic at 1 Hz with `image_ref = sim://camera/{device_id}/frame-NNNNN` and detected `objects`; JPEG frames (base64) on `cameras/{id}/frame` at ~2 fps. |
 
 ## Not done yet, needs a decision from the team
 
-- **Real camera frames for Member B.** Only metadata and `sim://` references are sent. Once B says what input it wants (bytes, URL or upload), add a `RenderTexture` capture + HTTP upload in `TwinCamera`.
 - **WebGL / embedding in Member D's web page.** WebGL has no raw TCP, so `TwinBridge` would need MQTT over WebSocket through a JavaScript plugin. Standalone build works today.
 - **Web app inside the 3D scene (spec 3.x.4).** Needs a web-view plugin, or D's page wrapping the twin instead. Not started.
 - **Command REST body.** `DeviceInspector` posts `{"action","parameters","requested_by"}` to `POST /api/v1/devices/{id}/commands`; confirm with Member A.
