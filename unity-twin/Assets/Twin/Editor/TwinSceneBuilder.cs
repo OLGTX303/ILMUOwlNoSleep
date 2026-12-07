@@ -21,8 +21,16 @@ namespace Twin.EditorTools
         static void Parking()
         {
             var root = Begin("smart-parking", "Parking", new Vector3(0, 14, -24), new Vector3(0, 0, 0));
-            Box("Grass", root, new Vector3(0, -0.12f, 0), new Vector3(60, 0.1f, 60), Grass);
-            Box("Ground", root, new Vector3(0, -0.05f, 0), new Vector3(30, 0.1f, 30), Asphalt);
+            Surface(Box("Grass", root, new Vector3(0, -0.12f, 0), new Vector3(60, 0.1f, 60), Grass), "Grass/GrassGround.jpg", 4f, 0.1f);
+            Surface(Box("Ground", root, new Vector3(0, -0.05f, 0), new Vector3(30, 0.1f, 30), Asphalt), "Road/Asphalt.jpg", 4f, 0.55f);
+            var rng = new System.Random(7); // fixed seed: same tufts every build
+            for (int placed = 0; placed < 32;)
+            {
+                float gx = (float)rng.NextDouble() * 56 - 28, gz = (float)rng.NextDouble() * 56 - 28, k = 0.6f + (float)rng.NextDouble() * 0.5f;
+                if (Mathf.Abs(gx) < 17 && Mathf.Abs(gz) < 17) continue; // keep off the asphalt
+                Box("GrassPatch", root, new Vector3(gx, -0.07f + 0.18f * k, gz), new Vector3(1.84f, 0.36f, 1.86f) * k, Grass, PrimitiveType.Cube, new Vector3(0, rng.Next(360), 0));
+                placed++;
+            }
             var booth = Box("GuardBooth", root, new Vector3(-7, 1.25f, -10), new Vector3(2.5f, 2.5f, 2.5f), White);
             Device<EnvSensor>(Box("EnvSensor", booth.transform, new Vector3(0, 0.55f, 0), Vector3.one * 0.1f, Blue), "env-parking-01", "Car park weather sensor", "guard booth", "temperature sensor", "humidity sensor");
 
@@ -69,8 +77,8 @@ namespace Twin.EditorTools
             Box("Taxi", root, new Vector3(9f, 0.75f, -4f), new Vector3(1.9f, 1.5f, 4.2f), Color.red);
             for (int i = 0; i < 4; i++) Box("Tree", root, new Vector3(13f, 2f, -12f + i * 7f), new Vector3(2f, 4f, 2f), new Color(.2f, .5f, .2f));
             for (int i = 0; i < 3; i++) Box("Cone", root, new Vector3(1f + i * 0.8f, 0.35f, -10.6f), new Vector3(0.4f, 0.7f, 0.4f), new Color(1f, .5f, 0));
-            foreach (var x in new[] { -8f, 4f }) StreetLamp(root, new Vector3(x, 0, 12f), Vector3.back);
-            foreach (var z in new[] { -6f, 0f, 6f }) StreetLamp(root, new Vector3(-10f, 0, z), Vector3.right);
+            StreetLamp(root, new Vector3(4f, 0, 12f), Vector3.back);
+            foreach (var z in new[] { -6f, 6f }) StreetLamp(root, new Vector3(-10f, 0, z), Vector3.right);
             Neon(root, "NeonSign", new Vector3(-7f, 2.7f, -11.3f), new Vector3(2f, 0.25f, 0.05f), new Color(.1f, .8f, 1f));
             var egoP = Ego(root, "Parking space 3", 15, 3.5f, new[] { new Vector3(-2, 0, -24), new Vector3(-2, 0, -11.8f), new Vector3(-2, 0, -5), new Vector3(0, 0, -3.2f), new Vector3(1.5f, 0, -1), new Vector3(1.5f, 0, 2.5f) });
             egoP.gate = gate.GetComponent<Barrier>(); egoP.gateStopIndex = 1;
@@ -112,8 +120,8 @@ namespace Twin.EditorTools
             WallSeg(root, new Vector2(-1.5f, -5), new Vector2(5, -5), H);
             WallSeg(root, new Vector2(-5, 5), new Vector2(5, 5), H);
             WallSeg(root, new Vector2(-5, -5), new Vector2(-5, 5), H);
-            WallSeg(root, new Vector2(5, -5), new Vector2(5, -3.04f), H);                   // front door z -3.04..-1.26
-            WallSeg(root, new Vector2(5, -1.26f), new Vector2(5, 5), H);
+            WallSeg(root, new Vector2(5, -5), new Vector2(5, -2.65f), H);                   // front door z -2.65..-1.65
+            WallSeg(root, new Vector2(5, -1.65f), new Vector2(5, 5), H);
             // Inner walls with doors: living-kitchen, bedroom-bathroom, living-bedroom.
             WallSeg(root, new Vector2(0, -5), new Vector2(0, -2.04f), H); WallSeg(root, new Vector2(0, -0.26f), new Vector2(0, 1.16f), H); WallSeg(root, new Vector2(0, 2.94f), new Vector2(0, 5), H);
             WallSeg(root, new Vector2(-5, 0), new Vector2(-2.44f, 0), H); WallSeg(root, new Vector2(-0.66f, 0), new Vector2(5, 0), H);
@@ -121,13 +129,13 @@ namespace Twin.EditorTools
             // bounds reach 0.36 m past the plane (door stop), hence the offset. Taller than the cut-away walls on purpose.
             void Door(Vector3 c, float yaw) => Box("InteriorDoor", root, c + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 1.2f, 0.36f),
                 new Vector3(1.78f, 2.4f, 0.84f), White, PrimitiveType.Cube, new Vector3(0, yaw, 0));
-            Door(new Vector3(5, 0, -2.15f), 90);   // front door
+            Box("EntranceDoor", root, new Vector3(5, 1f, -2.15f), new Vector3(1f, 2f, 0.13f), White, PrimitiveType.Cube, new Vector3(0, 90, 0)); // Models/EntranceDoor.prefab
             Door(new Vector3(0, 0, -1.15f), 90);   // living - kitchen
             Door(new Vector3(0, 0, 2.05f), 90);    // bedroom - bathroom
             Door(new Vector3(-1.55f, 0, 0), 0);    // living - bedroom
             Box("BigPlant", root, new Vector3(-4.5f, 0.615f, -0.55f), new Vector3(0.71f, 1.23f, 0.63f), new Color(.2f, .5f, .2f));
             Box("Sofa", root, new Vector3(-3, 0.45f, -3.6f), new Vector3(2.3f, 0.9f, 0.95f), Blue, PrimitiveType.Cube, new Vector3(0, 180, 0)); // faces the TV
-            Box("Bed", root, new Vector3(-3, 0.3f, 3.5f), new Vector3(1.8f, 0.6f, 2.2f), Wood);
+            Box("Bed", root, new Vector3(-3, 0.63f, 3.95f), new Vector3(2.08f, 1.26f, 2f), Wood); // Models/Bed.prefab (bed-01)
             // Kitchen run along the south wall: cabinets, sink, stove, fridge; worktop clutter; dining table in the middle.
             // ponytail: cabinets sit 0.2 m off the wall so their fronts line up with the deeper Kenney sink/stove.
             foreach (var x in new[] { 0.45f, 1.13f, 2.41f, 3.69f }) Box("BaseCabinet", root, new Vector3(x, 0.45f, -4.55f), new Vector3(0.68f, 0.9f, 0.39f), Grey, PrimitiveType.Cube, new Vector3(0, 180, 0));
@@ -185,9 +193,9 @@ namespace Twin.EditorTools
         static void Traffic()
         {
             var root = Begin("smart-traffic", "Traffic", new Vector3(18, 16, -18), Vector3.zero);
-            Box("Ground", root, new Vector3(0, -0.06f, 0), new Vector3(60, 0.1f, 60), new Color(.3f, .5f, .3f));
-            Box("RoadNS", root, new Vector3(0, 0, 0), new Vector3(8, 0.02f, 60), Asphalt);
-            Box("RoadEW", root, new Vector3(0, 0.005f, 0), new Vector3(60, 0.02f, 8), Asphalt);
+            Surface(Box("Ground", root, new Vector3(0, -0.06f, 0), new Vector3(60, 0.1f, 60), new Color(.3f, .5f, .3f)), "Grass/GrassGround.jpg", 4f, 0.1f);
+            Surface(Box("RoadNS", root, new Vector3(0, 0, 0), new Vector3(8, 0.02f, 60), Asphalt), "Road/Asphalt.jpg", 4f, 0.55f);
+            Surface(Box("RoadEW", root, new Vector3(0, 0.005f, 0), new Vector3(60, 0.02f, 8), Asphalt), "Road/Asphalt.jpg", 4f, 0.55f);
             for (float d = -28; d <= 28; d += 3)
                 if (Mathf.Abs(d) > 8)
                 {
@@ -832,6 +840,22 @@ namespace Twin.EditorTools
             var body = Box("Body", go.transform, pos, new Vector3(0.3f, 0.25f, 0.5f), Dark);
             body.transform.rotation = go.transform.rotation;
             if (pos.y > 1.6f) Box("CamPole", go.transform, new Vector3(pos.x, pos.y / 2 - 0.15f, pos.z), new Vector3(0.1f, pos.y - 0.3f, 0.1f), Grey, PrimitiveType.Cylinder);
+        }
+
+        // Tiled texture on a box's top face (grass, asphalt): one repeat every `tile` metres. Keeps the flat colour if the texture is missing.
+        static void Surface(GameObject box, string tex, float tile, float smooth)
+        {
+            var t = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Twin/Models/" + tex);
+            if (t == null) return;
+            var size = new Vector2(box.transform.lossyScale.x, box.transform.lossyScale.z);
+            Folder("Assets/Twin/Generated");
+            var path = $"Assets/Twin/Generated/{t.name}_{size.x}x{size.y}.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, path); }
+            m.SetTexture("_BaseMap", t);
+            m.SetTextureScale("_BaseMap", size / tile);
+            m.SetFloat("_Smoothness", smooth);
+            box.GetComponent<Renderer>().sharedMaterial = m;
         }
 
         static readonly Dictionary<Color, Material> mats = new Dictionary<Color, Material>();

@@ -126,6 +126,9 @@ The sorting floor and the home use NVIDIA SimReady assets from [SimReady Central
 - **Home:** doors from [ForgeCAD's SimReady assets](https://huggingface.co/datasets/ForgeCAD/simready-assets) (CC-BY-4.0).
 
 The parked car and the self-driving car in the Parking and Traffic scenes are a Mercedes-Benz GLS 580 model (`Assets/Twin/Models/Car.fbx`, supplied by the team).
+The home's front door (`Models/EntranceDoor.prefab`) is *Entrance Door* by Likhandristov Sergei (CC-BY-4.0, `Models/EntranceDoor/LICENSE.txt`).
+The bed (`Models/Bed.prefab`, from `Models/Bed/Bed_01.obj`), the grass (`Models/GrassPatch.prefab` and `Models/Grass/GrassGround.jpg`, baked from a realtime-grass pack)
+and the asphalt (`Models/Road/Asphalt.jpg`, cut from a road texture pack) were supplied by the team; their licences are not recorded.
 The trees in Parking and Traffic (`Models/Tree.prefab`, `Models/SmallTree.prefab`, from `Models/Trees/LowPolyTrees.fbx`) are a low-poly tree pack supplied by the team; its licence is not recorded.
 Any model saved as `Assets/Twin/Models/<PartName>.fbx` replaces that part automatically.
 
