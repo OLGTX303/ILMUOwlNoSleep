@@ -13,8 +13,10 @@ namespace Twin
         {
             if (Application.isEditor) return;
             Application.runInBackground = true;
-            if (Application.isBatchMode) Application.targetFrameRate = 15; // ponytail: no screen, cameras publish ~2 fps
             var args = Environment.GetCommandLineArgs();
+            // Server players render on the CPU (no DRI3 under Xvfb for the GPU), so cap them: -twinFps 10.
+            var f = Array.IndexOf(args, "-twinFps");
+            if (f >= 0 && f + 1 < args.Length && int.TryParse(args[f + 1], out var fps)) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = fps; }
             var i = Array.IndexOf(args, "-twinScene");
             if (i >= 0 && i + 1 < args.Length && SceneManager.GetActiveScene().name != args[i + 1])
                 SceneManager.LoadScene(args[i + 1]);

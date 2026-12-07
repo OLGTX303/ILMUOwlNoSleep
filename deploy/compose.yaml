@@ -39,7 +39,8 @@ services:
       - ./unity-build:/opt/twin:ro
     devices:
       - /dev/dri:/dev/dri
-    environment: { TWIN_SCENES: "${TWIN_SCENES:-Traffic Parking Sorting Home}" }
+    environment: { TWIN_SCENES: "${TWIN_SCENES:-Traffic Parking Sorting Home}", TWIN_FPS: "${TWIN_FPS:-10}" }
+    cpus: "${TWIN_CPUS:-2.5}"   # software rendering; leave the rest of the host's 4 cores to the other sites
     depends_on: [mqtt]
 
   web:

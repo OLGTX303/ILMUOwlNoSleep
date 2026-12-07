@@ -5,7 +5,7 @@ export DISPLAY=:99
 sleep 1
 for s in $TWIN_SCENES; do
   /opt/twin/ilmu-twin.x86_64 -twinScene "$s" -screen-fullscreen 0 -screen-width 320 -screen-height 180 \
-    -logFile - $UNITY_ARGS 2>&1 | sed "s/^/[$s] /" &
+    -twinFps "${TWIN_FPS:-10}" -logFile - $UNITY_ARGS 2>&1 | sed "s/^/[$s] /" &
 done
 wait -n
 exit 1
