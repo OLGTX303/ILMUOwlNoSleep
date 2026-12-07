@@ -1,8 +1,9 @@
 """Local development bridge for C's published MQTT contract; no Unity emulation."""
-import os, time, json, math, threading, uuid
+import os, time, json, math, threading, uuid, asyncio
 from datetime import datetime, timezone, timedelta
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 import paho.mqtt.client as mqtt
 
@@ -10,7 +11,7 @@ ROOT = "platform/v1"
 SCENES = {"smart-home", "smart-parking", "smart-traffic", "smart-sorting"}
 FRESH = 12
 lock = threading.RLock()
-indexes, states, telemetry, cameras, commands = {}, {}, {}, {}, {}
+indexes, states, telemetry, cameras, commands, frames = {}, {}, {}, {}, {}, {}
 connected = False
 
 def iso(t):
@@ -43,6 +44,8 @@ def ingest(topic, data, retained=False):
                     cmd["acks"].append(data["status"])
         elif len(p) == 6 and p[3] == "cameras" and p[5] == "metadata" and not retained and data.get("scenario_id") == scene:
             cameras[(scene,p[4])] = (time.monotonic(),data)
+        elif len(p) == 6 and p[3] == "cameras" and p[5] == "frame" and not retained and data.get("scenario_id") == scene and isinstance(data.get("data"), str):
+            frames[(scene,p[4])] = (time.monotonic(),data)  # latest JPEG (base64) + detections from C's virtual camera
 
 def fresh(scene, did):
     t = telemetry.get((scene,did))
@@ -78,16 +81,17 @@ def on_connect(c,u,f,rc,p):
     global connected
     with lock: connected = not rc.is_failure
     if connected:
-        c.subscribe([(ROOT+"/+/twin/index",1),(ROOT+"/+/devices/+/state",1),(ROOT+"/+/devices/+/telemetry",1),(ROOT+"/+/devices/+/acks",1),(ROOT+"/+/cameras/+/metadata",1)])
+        c.subscribe([(ROOT+"/+/twin/index",1),(ROOT+"/+/devices/+/state",1),(ROOT+"/+/devices/+/telemetry",1),(ROOT+"/+/devices/+/acks",1),(ROOT+"/+/cameras/+/metadata",1),(ROOT+"/+/cameras/+/frame",0)])
 def on_disconnect(c,u,f,rc,p):
     global connected
     with lock:
         connected=False
         telemetry.clear()
         cameras.clear()
+        frames.clear()
 def on_message(c,u,m):
     try:
-        if len(m.payload)<500000: ingest(m.topic,json.loads(m.payload),m.retain)
+        if len(m.payload)<2000000: ingest(m.topic,json.loads(m.payload),m.retain)
     except (ValueError,TypeError,KeyError,AttributeError): pass
 client.on_connect=on_connect; client.on_disconnect=on_disconnect; client.on_message=on_message
 @asynccontextmanager
@@ -137,6 +141,24 @@ def command(scene:str,body:Control):
         if info.rc!=mqtt.MQTT_ERR_SUCCESS:
             commands.pop(cid,None);raise HTTPException(503,"MQTT publish failed")
         return {"command_id":cid,"status":"submitted"}
+@app.get("/scenes/{scene}/cameras/{cam}/stream")
+async def camera_stream(scene:str,cam:str):
+    """EventSource: one `frame` event per new Unity frame, {frame_id,width,height,encoding,data(base64),objects}."""
+    check_scene(scene)
+    if not valid_id(cam): raise HTTPException(404,"Unknown camera")
+    async def events():
+        last=None
+        while True:
+            with lock: f=frames.get((scene,cam))
+            if f and f[0]!=last and time.monotonic()-f[0]<FRESH:
+                last=f[0]
+                body={k:f[1].get(k) for k in ("frame_id","occurred_at","width","height","encoding","data","objects")}
+                yield "event: frame\ndata: "+json.dumps(body)+"\n\n"
+            elif not f or time.monotonic()-f[0]>=FRESH:
+                yield ": waiting for Unity frames\n\n"
+                await asyncio.sleep(1.0); continue
+            await asyncio.sleep(0.1)
+    return StreamingResponse(events(),media_type="text/event-stream",headers={"Cache-Control":"no-cache","X-Accel-Buffering":"no"})
 @app.get("/commands/{cid}")
 def get_command(cid:str):
     with lock:
