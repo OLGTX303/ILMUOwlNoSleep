@@ -37,6 +37,8 @@ DEVICE_TYPES: list[dict[str, Any]] = [
 ]
 
 TYPE_BY_ID = {item["type_id"]: item for item in DEVICE_TYPES}
+TWIN_SOURCE = "unity-twin"  # devices adopted from the Unity twin index; Unity, not A, executes their commands
+TWIN_PROTOCOLS = {"ZigBee": "zigbee", "Z-Wave": "z-wave", "BLE": "ble", "LoRa": "lora", "NB-IoT": "nb-iot", "Wi-Fi": "wifi"}
 COMMANDS: dict[str, dict[str, Any]] = {}
 PROCESSED_COMMANDS: dict[str, tuple[dict[str, Any], dict[str, Any] | None]] = {}
 
@@ -100,6 +102,8 @@ async def simulate_telemetry(device_id: str) -> dict[str, Any]:
     device = DEVICES.get(device_id)
     if device is None:
         raise HTTPException(status_code=404, detail={"code": "RESOURCE_NOT_FOUND", "message": "Device not found"})
+    if device.get("source") == TWIN_SOURCE:
+        raise HTTPException(status_code=422, detail={"code": "UNSUPPORTED_OPERATION", "message": "Unity twin device: its telemetry comes from the twin, not this simulator"})
     if TYPE_BY_ID[device["type_id"]]["kind"] != "sensor":
         raise HTTPException(status_code=422, detail={"code": "UNSUPPORTED_OPERATION", "message": "Telemetry simulation is only available for sensors"})
 
@@ -219,8 +223,8 @@ def handle_mqtt_command(topic: str, payload: dict[str, Any]) -> tuple[dict[str, 
         return PROCESSED_COMMANDS[command_id]
     device_id = str(payload.get("device_id", topic.split("/")[-2]))
     device = DEVICES.get(device_id)
-    if device is None:
-        # Not ours (e.g. a Unity twin device on the shared broker): stay silent, its owner acks it.
+    if device is None or device.get("source") == TWIN_SOURCE:
+        # Not simulated here (unknown, or a Unity twin device): stay silent, its owner acks it.
         return None, None
     scenario_id = str(payload.get("scenario_id", device["scenario_id"]))
     ack: dict[str, Any] = {"schema_version": "1.0", "command_id": command_id, "device_id": device_id, "scenario_id": scenario_id, "occurred_at": utc_now(), "simulation": True}
@@ -246,11 +250,46 @@ def handle_mqtt_command(topic: str, payload: dict[str, Any]) -> tuple[dict[str, 
     return result
 
 
-def handle_mqtt_event(topic: str, payload: dict[str, Any]) -> None:
-    parts = topic.split("/")
-    if len(parts) < 7:
+def register_twin_index(scenario_id: str, payload: dict[str, Any]) -> None:
+    """Adopt the Unity twin's devices (retained {root}/{scenario}/twin/index) under Unity's own device IDs,
+    so A, the web app and Unity all name a device the same way. Unity executes and acks their commands."""
+    if payload.get("scenario_id") != scenario_id or not isinstance(payload.get("devices"), list):
         return
-    scenario_id, device_id, event_type = parts[2], parts[4], parts[6]
+    for item in payload["devices"][:200]:
+        device_id = item.get("device_id") if isinstance(item, dict) else None
+        if not isinstance(device_id, str) or not device_id or any(c in device_id for c in "/+#"):
+            continue
+        if DEVICES.get(device_id, {}).get("source", TWIN_SOURCE) != TWIN_SOURCE:
+            continue  # never shadow one of A's own catalog devices
+        actions = [a["name"] for a in item.get("actions", []) if isinstance(a, dict) and isinstance(a.get("name"), str)]
+        type_id = "twin." + str(item.get("kind", "device"))
+        if type_id not in TYPE_BY_ID:
+            entry = {"type_id": type_id, "kind": "actuator" if actions else "sensor", "display_name": str(item.get("kind", "device")) + " (Unity twin)", "unit": "", "commands": actions}
+            DEVICE_TYPES.append(entry)
+            TYPE_BY_ID[type_id] = entry
+        elif actions:
+            TYPE_BY_ID[type_id]["commands"] = sorted(set(TYPE_BY_ID[type_id]["commands"]) | set(actions))
+            TYPE_BY_ID[type_id]["kind"] = "actuator"
+        network = item.get("network") if isinstance(item.get("network"), dict) else {}
+        previous = DEVICES.get(device_id, {})
+        DEVICES[device_id] = {
+            "device_id": device_id, "type_id": type_id, "scenario_id": scenario_id,
+            "name": str(item.get("name", device_id)), "location": item.get("location"), "source": TWIN_SOURCE,
+            "protocol_id": TWIN_PROTOCOLS.get(str(network.get("protocol"))),
+            "ieee_address": network.get("ieee_address"),
+            "state": previous.get("state") or (item.get("state") if isinstance(item.get("state"), dict) else {}),
+        }
+
+
+def handle_mqtt_event(topic: str, payload: dict[str, Any]) -> None:
+    # {root}/{scenario}/devices/{device_id}/{type} or {root}/{scenario}/twin/index; root may contain slashes.
+    parts = topic.split("/")
+    if len(parts) >= 3 and parts[-2:] == ["twin", "index"]:
+        register_twin_index(parts[-3], payload)
+        return
+    if len(parts) < 4 or parts[-3] != "devices":
+        return
+    scenario_id, device_id, event_type = parts[-4], parts[-2], parts[-1]
     device = DEVICES.get(device_id)
     if not device or device["scenario_id"] != scenario_id:
         return

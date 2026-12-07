@@ -71,8 +71,14 @@ Tested end to end on 7 Dec 2026: all four scenes show every device as fresh in t
 4. **Unity.** Open a scene, press Play, and pick **C · Unity MQTT** on that scenario's page. Only one
    scene plays at a time.
 
-If Member A's backend runs on the same broker, start it with `MQTT_DEVICE_SIMULATOR=false`, so its
-built-in simulator doesn't also ack Unity's commands.
+Member A's backend can share the broker. It adopts every Unity device from the retained `twin/index` under
+the same device ID, so `POST /api/v1/devices/{id}/commands` on A reaches Unity, and Unity's acks come back to
+A. A's built-in simulator only acks A's own catalog devices. The in-scene device panel posts to A the same way.
+
+**3D view on the web page.** Each scenario page shows the Unity scene in 3D (three.js), loaded from
+`frontend/public/twin3d/{scenario}.glb`. After changing a scene, stop Play and run **Twin › Export Web 3D**:
+it writes all four files with glTFast and Draco compression (about 60 MB in total). Anything named `Cupboard`
+is left out, because that model must never be published. Device markers come live from the twin bridge.
 
 ## AI agents
 

@@ -147,11 +147,13 @@ namespace Twin
             StartCoroutine(Post(d.deviceId, action, p));
         }
 
-        // ponytail: body shape is our guess at A's command request; align with Member A's OpenAPI once published.
+        // Body matches Member A's DeviceCommand {action, parameters, requested_by}. A adopts the twin index, so it knows our device IDs.
         IEnumerator Post(string deviceId, string action, JObject p)
         {
             var body = new JObject { ["action"] = action, ["parameters"] = p, ["requested_by"] = "unity-twin" };
-            using var req = new UnityWebRequest($"{backendUrl.TrimEnd('/')}/api/v1/devices/{Uri.EscapeDataString(deviceId)}/commands", "POST")
+            // localhost may resolve to ::1 while A listens on 127.0.0.1 only.
+            var url = backendUrl.TrimEnd('/').Replace("://localhost", "://127.0.0.1");
+            using var req = new UnityWebRequest($"{url}/api/v1/devices/{Uri.EscapeDataString(deviceId)}/commands", "POST")
             {
                 uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body.ToString(Formatting.None))),
                 downloadHandler = new DownloadHandlerBuffer(),

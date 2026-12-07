@@ -30,6 +30,12 @@ if s==200:
 s,tp=call("GET","/backend/api/v1/networks/smart-home/topology");check("D->A topology",s==200 and tp["nodes"],len(tp["nodes"]) if s==200 else tp)
 s,tk=call("POST","/backend/api/v1/ai/tasks",{"algorithm_name":"object_detection","camera_id":"camera-demo-01","scenario_id":"smart-home"});time.sleep(1)
 s2,tr=call("GET","/backend/api/v1/ai/tasks/"+tk["task_id"]) if s==202 else (0,tk);check("D->A AI task succeeds",s2==200 and tr["state"]=="succeeded",tr.get("result") if s2==200 else tr)
+# A adopts the Unity twin index: same device IDs everywhere, commands via A reach Unity
+s,ad=call("GET","/backend/api/v1/devices");tw={d["device_id"] for d in ad["items"] if d.get("source")=="unity-twin"} if s==200 else set()
+check("A adopts Unity devices (same IDs)","signal-intersection-01" in tw and "alarm-entrance-01" in tw,len(tw))
+s,cmd=call("POST","/backend/api/v1/devices/signal-intersection-01/commands",{"action":"all_red","parameters":{},"requested_by":"cross-test"});time.sleep(2)
+s2,st=call("GET","/backend/api/v1/devices/commands/"+cmd["command_id"]) if s==200 else (0,cmd)
+check("D->A->C command executed and acked by Unity",s2==200 and st.get("status")=="completed" and "event_id" in st,st.get("message") if s2==200 else st)
 # D->C (bridge)
 s,sc=call("GET","/twin-bridge/scenes/smart-traffic");check("D->C traffic scene online",s==200 and sc["online"],f'{sum(d["online"] for d in sc["devices"])}/{len(sc["devices"])} online' if s==200 else sc)
 s,hm=call("GET","/twin-bridge/scenes/smart-home");print("D->C home scene (online only while Unity plays Home):",s==200 and hm["online"])

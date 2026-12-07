@@ -64,14 +64,14 @@ async def get_topology(scenario_id: str) -> dict[str, Any]:
     }]
     links: list[dict[str, Any]] = []
     for device in devices:
-        protocol_id = PROTOCOL_FOR_TYPE.get(device["type_id"], "wifi")
+        protocol_id = device.get("protocol_id") or PROTOCOL_FOR_TYPE.get(device["type_id"], "wifi")
         nodes.append({
             "node_id": device["device_id"],
             "node_kind": "virtual_device",
             "device_type": device["type_id"],
             "scenario_id": scenario_id,
             "protocol_id": protocol_id,
-            "ieee_address": synthetic_ieee_address(device["device_id"]),
+            "ieee_address": device.get("ieee_address") or synthetic_ieee_address(device["device_id"]),
             "simulation": True,
         })
         links.append({
@@ -95,12 +95,12 @@ async def simulate_network_step(scenario_id: str) -> dict[str, Any]:
     rng = random.Random(f"{scenario_id}:{now.strftime('%Y%m%d%H%M%S')}")
     packets = []
     for device in devices:
-        protocol_id = PROTOCOL_FOR_TYPE.get(device["type_id"], "wifi")
+        protocol_id = device.get("protocol_id") or PROTOCOL_FOR_TYPE.get(device["type_id"], "wifi")
         packets.append({
             "packet_id": str(uuid4()),
             "device_id": device["device_id"],
             "protocol_id": protocol_id,
-            "ieee_address": synthetic_ieee_address(device["device_id"]),
+            "ieee_address": device.get("ieee_address") or synthetic_ieee_address(device["device_id"]),
             "direction": "device_to_gateway" if TYPE_BY_ID[device["type_id"]]["kind"] == "sensor" else "gateway_to_device",
             "latency_ms": round(rng.uniform(8, 180), 1),
             "rssi_dbm": round(rng.uniform(-92, -35), 1),

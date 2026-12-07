@@ -90,6 +90,7 @@ class MqttBridge:
         client.subscribe(f"{self.topic_root}/+/devices/+/telemetry", qos=1)
         client.subscribe(f"{self.topic_root}/+/devices/+/acks", qos=1)
         client.subscribe(f"{self.topic_root}/+/devices/+/state", qos=1)
+        client.subscribe(f"{self.topic_root}/+/twin/index", qos=1)  # Unity twin device catalog (retained)
         logger.info("MQTT API client connected")
 
     def _on_disconnect(self, client: mqtt.Client, userdata: Any, disconnect_flags: Any, reason_code: Any, properties: Any) -> None:

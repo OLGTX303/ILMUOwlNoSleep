@@ -1,0 +1,6 @@
+{
+    "name": "Twin.WebExport.Editor",
+    "references": ["glTFast", "glTFast.Export"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}
