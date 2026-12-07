@@ -20,14 +20,19 @@ namespace Twin.EditorTools
         [MenuItem("Twin/Build Parking Scene")]
         static void Parking()
         {
-            var root = Begin("smart-parking", "Parking", new Vector3(0, 14, -24), new Vector3(0, 0, 0));
-            Surface(Box("Grass", root, new Vector3(0, -0.12f, 0), new Vector3(60, 0.1f, 60), Grass), "Grass/GrassGround.jpg", 4f, 0.1f);
-            Surface(Box("Ground", root, new Vector3(0, -0.05f, 0), new Vector3(30, 0.1f, 30), Asphalt), "Road/Asphalt.jpg", 4f, 0.55f);
+            var root = Begin("smart-parking", "Parking", new Vector3(0, 21, -34), new Vector3(0, 0, 4));
+            Surface(Box("Grass", root, new Vector3(0, -0.12f, 0), new Vector3(100, 0.1f, 100), Grass), "Grass/GrassGround.jpg", 4f, 0.1f);
+            // Lot: x -25..25, z -15..25, ringed by a 0.3 m paved kerb (open at the entrance lane x -5..1).
+            Surface(Box("Ground", root, new Vector3(0, -0.05f, 5), new Vector3(50, 0.1f, 40), Asphalt), "Road/Asphalt.jpg", 4f, 0.55f);
+            foreach (var (c, sz) in new[] { (new Vector3(0, 0.075f, 25.15f), new Vector3(50.6f, 0.15f, 0.3f)), (new Vector3(-25.15f, 0.075f, 5), new Vector3(0.3f, 0.15f, 40.6f)),
+                                            (new Vector3(25.15f, 0.075f, 5), new Vector3(0.3f, 0.15f, 40.6f)), (new Vector3(-15.15f, 0.075f, -15.15f), new Vector3(20.3f, 0.15f, 0.3f)),
+                                            (new Vector3(13.15f, 0.075f, -15.15f), new Vector3(24.3f, 0.15f, 0.3f)) })
+                Surface(Box("Kerb", root, c, sz, new Color(.68f, .68f, .66f)), "Road/Paving.jpg", 1f, 0.2f);
             var rng = new System.Random(7); // fixed seed: same tufts every build
-            for (int placed = 0; placed < 32;)
+            for (int placed = 0; placed < 48;)
             {
-                float gx = (float)rng.NextDouble() * 56 - 28, gz = (float)rng.NextDouble() * 56 - 28, k = 0.6f + (float)rng.NextDouble() * 0.5f;
-                if (Mathf.Abs(gx) < 17 && Mathf.Abs(gz) < 17) continue; // keep off the asphalt
+                float gx = (float)rng.NextDouble() * 96 - 48, gz = (float)rng.NextDouble() * 96 - 48, k = 0.6f + (float)rng.NextDouble() * 0.5f;
+                if (Mathf.Abs(gx) < 27 && gz > -17 && gz < 27) continue; // keep off the lot
                 Box("GrassPatch", root, new Vector3(gx, -0.07f + 0.18f * k, gz), new Vector3(1.84f, 0.36f, 1.86f) * k, Grass, PrimitiveType.Cube, new Vector3(0, rng.Next(360), 0));
                 placed++;
             }
@@ -71,14 +76,31 @@ namespace Twin.EditorTools
                 for (int col = 0; col < 5; col++)
                     Box("BayLine", root, new Vector3(-6f + col * 3f, 0.03f, 2 + row * 7f), new Vector3(0.14f, 0.01f, 5.2f), White);
 
-            // Props: replaced by Assets/Twin/Models/Car.fbx, Tree.fbx etc. when present.
-            Box("Car", root, new Vector3(-4.5f, 0.91f, 2f), new Vector3(2.05f, 1.82f, 5.2f), Blue, PrimitiveType.Cube, new Vector3(0, 180, 0)); // Models/Car.fbx (GLS 580), nose-in in bay 1
-            Box("Bus", root, new Vector3(9.8f, 1.75f, 6f), new Vector3(2.77f, 3.5f, 11.24f), Yellow); // UrbanVerse SimReady bus in the east lane
-            Box("Roadster", root, new Vector3(9f, 0.625f, -4f), new Vector3(1.99f, 1.25f, 4.23f), Color.red); // Models/Roadster.prefab (Tesla Roadster)
-            for (int i = 0; i < 4; i++) Box("Tree", root, new Vector3(13f, 2f, -12f + i * 7f), new Vector3(2f, 4f, 2f), new Color(.2f, .5f, .2f));
+            // More painted bays (no sensors): a west block beside the sensor bays and a long north row.
+            foreach (var bz in new[] { 2f, 9f }) BayRow(root, -16.5f, bz, 4);
+            BayRow(root, -16.5f, 19f, 12);
+            // Bus bays on the east side: 4 m x 13 m, yellow lines.
+            for (int c = 0; c <= 3; c++) Box("BusBayLine", root, new Vector3(12f + c * 4f, 0.03f, 9f), new Vector3(0.18f, 0.01f, 13f), Yellow);
+            Box("BusBayLine", root, new Vector3(18f, 0.03f, 15.5f), new Vector3(12.2f, 0.01f, 0.18f), Yellow);
+            for (int c = 0; c < 3; c++) { var t = Text(root, new Vector3(14f + c * 4f, 0.04f, 3.6f), "BUS"); t.transform.rotation = Quaternion.Euler(90, 0, 0); t.transform.localScale *= 2.5f; t.color = Yellow; }
+
+            // Parked cars: Models/Car.fbx (Mercedes-Benz GLS 580), Models/Roadster.prefab, Models/Cybertruck.prefab (nose +z, nose-in).
+            Box("Car", root, new Vector3(-4.5f, 0.91f, 2f), new Vector3(2.05f, 1.82f, 5.2f), Blue, PrimitiveType.Cube, new Vector3(0, 180, 0)); // sensor bay 1
+            Box("Cybertruck", root, new Vector3(-16.5f, 0.95f, 2f), new Vector3(2.03f, 1.9f, 5.89f), Grey, PrimitiveType.Cube, new Vector3(0, 180, 0));
+            Box("Car", root, new Vector3(-10.5f, 0.91f, 2f), new Vector3(2.05f, 1.82f, 5.2f), Blue, PrimitiveType.Cube, new Vector3(0, 180, 0));
+            Box("Roadster", root, new Vector3(-13.5f, 0.625f, 9f), new Vector3(1.99f, 1.25f, 4.23f), Color.red);
+            Box("Cybertruck", root, new Vector3(-7.5f, 0.95f, 9f), new Vector3(2.03f, 1.9f, 5.89f), Grey);
+            Box("Cybertruck", root, new Vector3(-13.5f, 0.95f, 19f), new Vector3(2.03f, 1.9f, 5.89f), Grey);
+            Box("Roadster", root, new Vector3(-4.5f, 0.625f, 19f), new Vector3(1.99f, 1.25f, 4.23f), Color.red);
+            Box("Car", root, new Vector3(1.5f, 0.91f, 19f), new Vector3(2.05f, 1.82f, 5.2f), Blue);
+            Box("Cybertruck", root, new Vector3(10.5f, 0.95f, 19f), new Vector3(2.03f, 1.9f, 5.89f), Grey);
+            Box("Bus", root, new Vector3(14f, 1.75f, 9f), new Vector3(2.77f, 3.5f, 11.24f), Yellow, PrimitiveType.Cube, new Vector3(0, 180, 0)); // UrbanVerse SimReady bus, bus bay 1
+            Box("Bus", root, new Vector3(22f, 1.75f, 9f), new Vector3(2.77f, 3.5f, 11.24f), Yellow, PrimitiveType.Cube, new Vector3(0, 180, 0)); // bus bay 3
+            Box("Roadster", root, new Vector3(9f, 0.625f, -4f), new Vector3(1.99f, 1.25f, 4.23f), Color.red); // driving in the aisle
+            for (int i = 0; i < 6; i++) { Box("Tree", root, new Vector3(28f, 2f, -12f + i * 7f), new Vector3(2f, 4f, 2f), Grass); Box("Tree", root, new Vector3(-28f, 2f, -12f + i * 7f), new Vector3(2f, 4f, 2f), Grass); }
             for (int i = 0; i < 3; i++) Box("Cone", root, new Vector3(1f + i * 0.8f, 0.35f, -10.6f), new Vector3(0.4f, 0.7f, 0.4f), new Color(1f, .5f, 0));
             StreetLamp(root, new Vector3(4f, 0, 12f), Vector3.back);
-            foreach (var z in new[] { -6f, 6f }) StreetLamp(root, new Vector3(-10f, 0, z), Vector3.right);
+            foreach (var z in new[] { -6f, 6f }) StreetLamp(root, new Vector3(-24.4f, 0, z), Vector3.right); // west kerb
             Neon(root, "NeonSign", new Vector3(-7f, 2.7f, -11.3f), new Vector3(2f, 0.25f, 0.05f), new Color(.1f, .8f, 1f));
             var egoP = Ego(root, "Parking space 3", 15, 3.5f, new[] { new Vector3(-2, 0, -24), new Vector3(-2, 0, -11.8f), new Vector3(-2, 0, -5), new Vector3(0, 0, -3.2f), new Vector3(1.5f, 0, -1), new Vector3(1.5f, 0, 2.5f) });
             egoP.gate = gate.GetComponent<Barrier>(); egoP.gateStopIndex = 1;
@@ -167,6 +189,7 @@ namespace Twin.EditorTools
             Box("Microwave", root, new Vector3(0.45f, 1.05f, -4.6f), new Vector3(0.5f, 0.3f, 0.35f), White);
             Box("CoffeeMachine", root, new Vector3(2.2f, 1.05f, -4.62f), new Vector3(0.25f, 0.3f, 0.25f), Dark);
             Box("FloorLamp", root, new Vector3(-4.5f, 0.75f, -4.4f), new Vector3(0.4f, 1.5f, 0.4f), White);
+            Box("Cupboard", root, new Vector3(-4.68f, 1.05f, 1.2f), new Vector3(1f, 2.1f, 0.54f), Wood, PrimitiveType.Cube, new Vector3(0, 90, 0)); // bedroom west wall
             Box("SideTable", root, new Vector3(-4.45f, 0.25f, 4.6f), new Vector3(0.5f, 0.5f, 0.5f), Wood);   // bedside, by the pillows
             Box("TableLamp", root, new Vector3(-4.45f, 0.65f, 4.6f), new Vector3(0.25f, 0.3f, 0.25f), White);
             Box("Washer", root, new Vector3(1.0f, 0.42f, 4.6f), new Vector3(0.6f, 0.85f, 0.6f), White);
@@ -207,8 +230,8 @@ namespace Twin.EditorTools
             foreach (var sx in new[] { -1f, 1f })
                 foreach (var sz in new[] { -1f, 1f })
                 {
-                    Box("Sidewalk", root, new Vector3(sx * 5.5f, 0.075f, sz * 17f), new Vector3(3f, 0.15f, 26f), concrete);
-                    Box("Sidewalk", root, new Vector3(sx * 17f, 0.075f, sz * 5.5f), new Vector3(26f, 0.15f, 3f), concrete);
+                    Surface(Box("Sidewalk", root, new Vector3(sx * 5.5f, 0.075f, sz * 17f), new Vector3(3f, 0.15f, 26f), concrete), "Road/Paving.jpg", 1.5f, 0.2f);
+                    Surface(Box("Sidewalk", root, new Vector3(sx * 17f, 0.075f, sz * 5.5f), new Vector3(26f, 0.15f, 3f), concrete), "Road/Paving.jpg", 1.5f, 0.2f);
                     Box("SmallTree", root, new Vector3(sx * 6.4f, 1.6f, sz * 9.5f), new Vector3(1.6f, 3.2f, 1.6f), Grass);
                     Box("SmallTree", root, new Vector3(sx * 9.5f, 1.6f, sz * 6.4f), new Vector3(1.6f, 3.2f, 1.6f), Grass);
                     Box("Tree", root, new Vector3(sx * 6.4f, 2f, sz * 21f), new Vector3(2f, 4f, 2f), Grass);
@@ -244,7 +267,7 @@ namespace Twin.EditorTools
             Box("Cybertruck", root, new Vector3(-2f, 0.95f, -16f), new Vector3(2.03f, 1.9f, 5.89f), White, PrimitiveType.Cube, new Vector3(0, 180, 0));
             Box("Cybertruck", root, new Vector3(-20f, 0.95f, -2f), new Vector3(2.03f, 1.9f, 5.89f), White, PrimitiveType.Cube, new Vector3(0, 90, 0));
             Box("Roadster", root, new Vector3(2f, 0.625f, 20f), new Vector3(1.99f, 1.25f, 4.23f), Color.red);
-            Box("Cybertruck", root, new Vector3(-6.8f, 0.95f, 20f), new Vector3(2.03f, 1.9f, 5.89f), Dark, PrimitiveType.Cube, new Vector3(0, 180, 0));
+            Box("Cybertruck", root, new Vector3(-2f, 0.95f, 24f), new Vector3(2.03f, 1.9f, 5.89f), Dark, PrimitiveType.Cube, new Vector3(0, 180, 0)); // southbound, behind the GLS
             foreach (var (x, z, dx, dz) in new[] { (5.5f, 12f, -1f, 0f), (-5.5f, -12f, 1f, 0f), (12f, -5.5f, 0f, 1f), (-12f, 5.5f, 0f, -1f) })
                 StreetLamp(root, new Vector3(x, 0, z), new Vector3(dx, 0, dz));
             Device<EnvSensor>(Box("EnvSensor", root, new Vector3(6, 3, -6), Vector3.one * 0.2f, Blue), "env-intersection-01", "Roadside weather sensor", "main crossroads", "temperature sensor");
@@ -508,7 +531,7 @@ namespace Twin.EditorTools
             ["CoffeeTable"] = "furniture-kit/tableCoffee", ["Plant"] = "furniture-kit/pottedPlant", ["Rug"] = "furniture-kit/rugRectangle",
             ["Desk"] = "furniture-kit/desk", ["Monitor"] = "furniture-kit/computerScreen",
             ["Keyboard"] = "furniture-kit/computerKeyboard", ["Laptop"] = "furniture-kit/laptop", ["OfficeChair"] = "furniture-kit/chairDesk",
-            ["Trashcan"] = "furniture-kit/trashcan", ["RackClosed"] = "furniture-kit/bookcaseClosedWide", ["Bookcase"] = "furniture-kit/bookcaseClosedWide",
+            ["Trashcan"] = "furniture-kit/trashcan", ["RackClosed"] = "furniture-kit/bookcaseClosedWide", ["Bookcase"] = "furniture-kit/bookcaseClosedWide", ["Cupboard"] = "furniture-kit/bookcaseClosedWide",
             ["Microwave"] = "furniture-kit/kitchenMicrowave", ["CoffeeMachine"] = "furniture-kit/kitchenCoffeeMachine", ["Washer"] = "furniture-kit/washer",
             ["FloorLamp"] = "furniture-kit/lampRoundFloor", ["TableLamp"] = "furniture-kit/lampSquareTable", ["SideTable"] = "furniture-kit/sideTable",
             ["KitchenSink"] = "furniture-kit/kitchenSink", ["Blender"] = "furniture-kit/kitchenBlender",
@@ -637,6 +660,12 @@ namespace Twin.EditorTools
             var shape = ps.shape; shape.angle = 15f;
             go.GetComponent<ParticleSystemRenderer>().sharedMaterial = AssetDatabase.GetBuiltinExtraResource<Material>("Default-ParticleSystem.mat");
             return ps;
+        }
+
+        // `count` painted 3 m bays (lines only, no sensors), first bay centred on x0, all centred on z.
+        static void BayRow(Transform root, float x0, float z, int count)
+        {
+            for (int c = 0; c <= count; c++) Box("BayLine", root, new Vector3(x0 - 1.5f + c * 3f, 0.03f, z), new Vector3(0.14f, 0.01f, 5.2f), White);
         }
 
         static TrafficIntersection.Head Signal(Transform parent, string name, Vector3 pos, float facingY)

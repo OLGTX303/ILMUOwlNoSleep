@@ -126,6 +126,9 @@ The sorting floor and the home use NVIDIA SimReady assets from [SimReady Central
 - **Home:** doors from [ForgeCAD's SimReady assets](https://huggingface.co/datasets/ForgeCAD/simready-assets) (CC-BY-4.0).
 
 The parked car and the self-driving car in the Parking and Traffic scenes are a Mercedes-Benz GLS 580 model (`Assets/Twin/Models/Car.fbx`, supplied by the team).
+Kerbs and sidewalks use the ambientCG *PavingStones091* texture (CC0, `Models/Road/Paving.jpg`).
+The bedroom cupboard slot (`Cupboard`) uses `Models/Cupboard.prefab` when it exists locally; that model (Soviet Cupboard (Rework)) is all rights reserved,
+so it is git-ignored and never committed, and other checkouts get the Kenney closed bookcase instead.
 The other cars are a Tesla Cybertruck (`Models/Cybertruck.prefab`), "Tesla Cybertruck" by [Lexyc16](https://sketchfab.com/3d-models/tesla-cybertruck-f12e67159f75486bb21213e573520612) (CC-BY-4.0),
 and a Tesla Roadster (`Models/Roadster.prefab`, textures cut to 512 px). The traffic signals are `Models/TrafficLight.prefab`, a trimmed "trafic stop light" model
 (bolts and the second head removed). The Roadster and traffic-light packs were supplied by the team; their licences are not recorded.
