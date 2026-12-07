@@ -64,7 +64,7 @@ namespace Twin.EditorTools
                     Box("BayLine", root, new Vector3(-6f + col * 3f, 0.03f, 2 + row * 7f), new Vector3(0.14f, 0.01f, 5.2f), White);
 
             // Props: replaced by Assets/Twin/Models/Car.fbx, Tree.fbx etc. when present.
-            Box("Car", root, new Vector3(-2f, 0.75f, -14f), new Vector3(1.9f, 1.5f, 4.2f), Blue);
+            Box("Car", root, new Vector3(-2f, 0.91f, -12.8f), new Vector3(2.05f, 1.82f, 5.2f), Blue); // Models/Car.fbx: Mercedes-Benz GLS 580
             Box("Taxi", root, new Vector3(9f, 0.75f, -4f), new Vector3(1.9f, 1.5f, 4.2f), Color.red);
             for (int i = 0; i < 4; i++) Box("Tree", root, new Vector3(13f, 2f, -12f + i * 7f), new Vector3(2f, 4f, 2f), new Color(.2f, .5f, .2f));
             for (int i = 0; i < 3; i++) Box("Cone", root, new Vector3(1f + i * 0.8f, 0.35f, -10.6f), new Vector3(0.4f, 0.7f, 0.4f), new Color(1f, .5f, 0));
@@ -116,7 +116,7 @@ namespace Twin.EditorTools
             // Inner walls with doors: living-kitchen, bedroom-bathroom, living-bedroom.
             WallSeg(root, new Vector2(0, -5), new Vector2(0, -1.6f), H); WallSeg(root, new Vector2(0, -0.7f), new Vector2(0, 1.6f), H); WallSeg(root, new Vector2(0, 2.5f), new Vector2(0, 5), H);
             WallSeg(root, new Vector2(-5, 0), new Vector2(-2f, 0), H); WallSeg(root, new Vector2(-1.1f, 0), new Vector2(5, 0), H);
-            Box("Sofa", root, new Vector3(-3, 0.4f, -3.5f), new Vector3(2.2f, 0.8f, 0.9f), Blue);
+            Box("Sofa", root, new Vector3(-3, 0.45f, -3.6f), new Vector3(2.3f, 0.9f, 0.95f), Blue, PrimitiveType.Cube, new Vector3(0, 180, 0)); // faces the TV
             Box("Bed", root, new Vector3(-3, 0.3f, 3.5f), new Vector3(1.8f, 0.6f, 2.2f), Wood);
             // Kitchen run along the south wall: cabinets, sink, stove, fridge; worktop clutter; dining table in the middle.
             // ponytail: cabinets sit 0.2 m off the wall so their fronts line up with the deeper Kenney sink/stove.
@@ -217,7 +217,7 @@ namespace Twin.EditorTools
 
             foreach (var (b, x, z) in new[] { ("Building", 14f, 14f), ("Building2", -14f, 14f), ("Building3", 14f, -14f), ("Shop", -14f, -14f) })
                 Box(b, root, new Vector3(x, 6f, z), new Vector3(16f, 12f, 16f), new Color(.6f, .6f, .65f));
-            Box("Car", root, new Vector3(-2f, 0.75f, 14f), new Vector3(1.9f, 1.5f, 4.2f), Blue);
+            Box("Car", root, new Vector3(-2f, 0.91f, 14f), new Vector3(2.05f, 1.82f, 5.2f), Blue); // Models/Car.fbx: Mercedes-Benz GLS 580
             Box("Taxi", root, new Vector3(14f, 0.75f, 2f), new Vector3(4.2f, 1.5f, 1.9f), Color.red);
             Box("Van", root, new Vector3(-2f, 1f, -16f), new Vector3(2f, 2f, 4.6f), White);
             Box("Delivery", root, new Vector3(-20f, 1.1f, -2f), new Vector3(5f, 2.2f, 2.1f), White);
@@ -503,7 +503,7 @@ namespace Twin.EditorTools
             ["Parcel"] = "box_cardboard_b02", ["ConveyorModule"] = "conveyor_belt_a05", ["Pallet"] = "pallet_block_a07",
             ["Shelf"] = "rack_f04", ["RackLong"] = "rack_long_empty_a01", ["OfficeChair"] = "chair_office_amf_black_a01",
             ["Trashcan"] = "bin_waste_a04",
-            ["Fridge"] = "appliance_refrigerator_twoDoor_a01", ["BaseCabinet"] = "fixture_cabinet_single_a01", ["Sink"] = "sanitary_sink_wallMounted_a01",
+            ["Fridge"] = "appliance_refrigerator_twoDoor_a01", ["Sofa"] = "furniture_couch_a01", ["BaseCabinet"] = "fixture_cabinet_single_a01", ["Sink"] = "sanitary_sink_wallMounted_a01",
             ["CoffeeTable"] = "furniture_table_coffee_low_a01", ["Plant"] = "decor_plant_dried_vase_a01", ["Painting"] = "decor_painting_a01",
             ["Kettle"] = "kitchenware_kettle_r01", ["Toaster"] = "appliance_toaster_a01", ["Cup"] = "kitchenware_cup_d01", ["Tote"] = "container_gray_c04", ["Crate"] = "crate_blue_a01", ["Monitor"] = "computer_monitor_office_a01",
         };

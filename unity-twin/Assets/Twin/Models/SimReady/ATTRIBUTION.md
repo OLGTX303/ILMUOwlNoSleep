@@ -30,6 +30,7 @@ each folder keeps its `LICENSE.txt`.
 | appliance_toaster_a01 | toaster |
 | kitchenware_cup_d01 | cups |
 | sanitary_sink_wallMounted_a01 | bathroom sink |
+| furniture_couch_a01 | living-room sofa |
 | furniture_table_coffee_low_a01 | living-room coffee table |
 | decor_plant_dried_vase_a01 | plants |
 | decor_painting_a01 | living-room painting |

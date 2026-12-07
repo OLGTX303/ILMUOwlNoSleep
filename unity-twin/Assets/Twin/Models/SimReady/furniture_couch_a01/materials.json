@@ -1,0 +1,22 @@
+[
+ {
+  "name": "m_opaque__fabric__cotton_gray_a01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_furniture_couch_fabric_tinted_a01_alb.jpg",
+  "ms": "Textures/t_fabric_cotton_gray_a01_tile_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__metal__chromeClean_a01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_metal_chromeClean_a01_tile_alb.jpg",
+  "ms": "Textures/t_metal_chromeClean_a01_tile_orm_MS.png"
+ }
+]

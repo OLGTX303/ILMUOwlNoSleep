@@ -119,7 +119,10 @@ See `../soarm-bridge/README.md` for the hardware side.
 
 The sorting floor and the home use NVIDIA SimReady assets from [SimReady Central](https://huggingface.co/spaces/nvidia/simready-central).
 - **Sorting floor:** roller conveyors, parcels, pallets, racks, totes, crates, a monitor, an office chair and a waste bin.
-- **Home:** a fridge, kitchen cabinets, a kettle, a toaster, cups, a wall-mounted sink, a coffee table, a plant and a painting.
+- **Home:** a sofa, a fridge, kitchen cabinets, a kettle, a toaster, cups, a wall-mounted sink, a coffee table, a plant and a painting.
+
+The car in the Parking and Traffic scenes is a Mercedes-Benz GLS 580 model (`Assets/Twin/Models/Car.fbx`, supplied by the team).
+Any model saved as `Assets/Twin/Models/<PartName>.fbx` replaces that part automatically.
 
 They are CC-BY-4.0; see
 `Assets/Twin/Models/SimReady/ATTRIBUTION.md`. Unity cannot read OpenUSD, so `Tools/usd2unity.py` (`pip install usd-core pillow`)

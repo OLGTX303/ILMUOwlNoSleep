@@ -155,11 +155,12 @@ def main():
         ids = []
         for tri in tris:
             for v, t in tri:
-                k = (v, t)
+                tv = (round(uvs[t - 1][0], 5), round(uvs[t - 1][1], 5)) if t else (0.0, 0.0)
+                k = (v, tv)  # weld corners that share position and UV (faceVarying UVs are stored per corner)
                 if k not in remap:
                     remap[k] = len(pos)
                     pos.append(verts[v - 1])
-                    uv.append(tuple(uvs[t - 1]) if t else (0.0, 0.0))
+                    uv.append(tv)
                 ids.append(remap[k])
         subs.append(ids)
     buf = bytearray(b"SRM1")
