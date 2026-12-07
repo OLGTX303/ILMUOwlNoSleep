@@ -34,6 +34,7 @@ each folder keeps its `LICENSE.txt`.
 | furniture_table_coffee_low_a01 | living-room coffee table |
 | decor_plant_dried_vase_a01 | plants |
 | decor_painting_a01 | living-room painting |
+| decor_plant_big_potted_c01 | big potted plant in the living room |
 
 ## Other SimReady datasets (also CC-BY-4.0, same conversion)
 
@@ -41,3 +42,7 @@ each folder keeps its `LICENSE.txt`.
 |---|---|---|
 | urbanverse_bus_1533810c | [UCLA-VAIL/UrbanVerse-SimReady-Validated](https://huggingface.co/datasets/UCLA-VAIL/UrbanVerse-SimReady-Validated), revision 26a8a585e3b2a48e690d736a7ae3b11eafdab695 | coach bus (parking, traffic) |
 | tv_oled77g6wua | [LGElectronics/simready-assets](https://huggingface.co/datasets/LGElectronics/simready-assets), revision 528532c52b7adc2fef1cf7626bad7953791153a1, © LG Electronics | living-room TV |
+| urbanverse_office_building_f00c61ef | [UCLA-VAIL/UrbanVerse-SimReady-Validated](https://huggingface.co/datasets/UCLA-VAIL/UrbanVerse-SimReady-Validated), revision a6392e8a57f6aa193587ec0ded2c7926a1cd8dbf | office buildings (traffic) |
+| urbanverse_bank_8d9a91d6 | [UCLA-VAIL/UrbanVerse-SimReady-Validated](https://huggingface.co/datasets/UCLA-VAIL/UrbanVerse-SimReady-Validated), revision a6392e8a57f6aa193587ec0ded2c7926a1cd8dbf | bank buildings (traffic); the model carries a Maybank sign |
+| urbanverse_street_light_28014931 | [UCLA-VAIL/UrbanVerse-SimReady-Validated](https://huggingface.co/datasets/UCLA-VAIL/UrbanVerse-SimReady-Validated), revision a6392e8a57f6aa193587ec0ded2c7926a1cd8dbf | street lights (parking, traffic) |
+| interior_door | [ForgeCAD/simready-assets](https://huggingface.co/datasets/ForgeCAD/simready-assets), revision 0573053fa2c9174ca2a4678a462ec4dfd3035d59 | home front and interior doors |

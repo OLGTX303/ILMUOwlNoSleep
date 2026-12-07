@@ -1,0 +1,62 @@
+[
+ {
+  "name": "m_opaque__organic__plantBigPottedLeaf_c01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_plantBigPottedLeaf_c01_alb.jpg",
+  "ms": "Textures/t_plantBigPottedLeaf_c01_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__organic__plantBigPottedBark_c01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_plantBigPottedBark_c01_alb_resized.jpg",
+  "ms": "Textures/t_plantBigPottedBark_c01_orm_resized_MS.png"
+ },
+ {
+  "name": "m_opaque__organic__plantBigPottedSoil_c01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_plantBigPottedSoil_c02_alb.jpg",
+  "ms": "Textures/t_plantBigPottedSoil_c02_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__plastic__plantBigPottedJug_c01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_plantBigPottedJug_c01_alb.jpg",
+  "ms": "Textures/t_plantBigPottedJug_c01_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__wood__plantBigPottedWood_c01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_plantBigPottedWood_c01_alb.jpg",
+  "ms": "Textures/t_plantBigPottedWood_c01_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__organic__plantBigPottedStem_c01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_plantBigPottedStem_c01_alb.jpg",
+  "ms": "Textures/t_plantBigPottedStem_c01_orm_MS.png"
+ }
+]

@@ -1,0 +1,20 @@
+[
+ {
+  "name": "maybank_top",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/Image_0.jpg"
+ },
+ {
+  "name": "BAwah",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/Image_1.jpg"
+ }
+]

@@ -1,0 +1,11 @@
+[
+ {
+  "name": "initialShadingGroup",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/Image_0.jpg"
+ }
+]

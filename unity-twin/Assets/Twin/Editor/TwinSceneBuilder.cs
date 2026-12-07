@@ -69,8 +69,8 @@ namespace Twin.EditorTools
             Box("Taxi", root, new Vector3(9f, 0.75f, -4f), new Vector3(1.9f, 1.5f, 4.2f), Color.red);
             for (int i = 0; i < 4; i++) Box("Tree", root, new Vector3(13f, 2f, -12f + i * 7f), new Vector3(2f, 4f, 2f), new Color(.2f, .5f, .2f));
             for (int i = 0; i < 3; i++) Box("Cone", root, new Vector3(1f + i * 0.8f, 0.35f, -10.6f), new Vector3(0.4f, 0.7f, 0.4f), new Color(1f, .5f, 0));
-            foreach (var x in new[] { -8f, 4f }) StreetLamp(root, new Vector3(x, 2.5f, 12f));
-            foreach (var z in new[] { -6f, 0f, 6f }) StreetLamp(root, new Vector3(-10f, 2.5f, z));
+            foreach (var x in new[] { -8f, 4f }) StreetLamp(root, new Vector3(x, 0, 12f), Vector3.back);
+            foreach (var z in new[] { -6f, 0f, 6f }) StreetLamp(root, new Vector3(-10f, 0, z), Vector3.right);
             Neon(root, "NeonSign", new Vector3(-7f, 2.7f, -11.3f), new Vector3(2f, 0.25f, 0.05f), new Color(.1f, .8f, 1f));
             var egoP = Ego(root, "Parking space 3", 15, 3.5f, new[] { new Vector3(-2, 0, -24), new Vector3(-2, 0, -11.8f), new Vector3(-2, 0, -5), new Vector3(0, 0, -3.2f), new Vector3(1.5f, 0, -1), new Vector3(1.5f, 0, 2.5f) });
             egoP.gate = gate.GetComponent<Barrier>(); egoP.gateStopIndex = 1;
@@ -112,11 +112,20 @@ namespace Twin.EditorTools
             WallSeg(root, new Vector2(-1.5f, -5), new Vector2(5, -5), H);
             WallSeg(root, new Vector2(-5, 5), new Vector2(5, 5), H);
             WallSeg(root, new Vector2(-5, -5), new Vector2(-5, 5), H);
-            WallSeg(root, new Vector2(5, -5), new Vector2(5, -2.6f), H);                    // front door gap z -2.6..-1.7
-            WallSeg(root, new Vector2(5, -1.7f), new Vector2(5, 5), H);
+            WallSeg(root, new Vector2(5, -5), new Vector2(5, -3.04f), H);                   // front door z -3.04..-1.26
+            WallSeg(root, new Vector2(5, -1.26f), new Vector2(5, 5), H);
             // Inner walls with doors: living-kitchen, bedroom-bathroom, living-bedroom.
-            WallSeg(root, new Vector2(0, -5), new Vector2(0, -1.6f), H); WallSeg(root, new Vector2(0, -0.7f), new Vector2(0, 1.6f), H); WallSeg(root, new Vector2(0, 2.5f), new Vector2(0, 5), H);
-            WallSeg(root, new Vector2(-5, 0), new Vector2(-2f, 0), H); WallSeg(root, new Vector2(-1.1f, 0), new Vector2(5, 0), H);
+            WallSeg(root, new Vector2(0, -5), new Vector2(0, -2.04f), H); WallSeg(root, new Vector2(0, -0.26f), new Vector2(0, 1.16f), H); WallSeg(root, new Vector2(0, 2.94f), new Vector2(0, 5), H);
+            WallSeg(root, new Vector2(-5, 0), new Vector2(-2.44f, 0), H); WallSeg(root, new Vector2(-0.66f, 0), new Vector2(5, 0), H);
+            // SimReady (ForgeCAD) interior door: a 1.78 x 2.4 m door-in-wall module, wall plane on its local x axis,
+            // bounds reach 0.36 m past the plane (door stop), hence the offset. Taller than the cut-away walls on purpose.
+            void Door(Vector3 c, float yaw) => Box("InteriorDoor", root, c + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 1.2f, 0.36f),
+                new Vector3(1.78f, 2.4f, 0.84f), White, PrimitiveType.Cube, new Vector3(0, yaw, 0));
+            Door(new Vector3(5, 0, -2.15f), 90);   // front door
+            Door(new Vector3(0, 0, -1.15f), 90);   // living - kitchen
+            Door(new Vector3(0, 0, 2.05f), 90);    // bedroom - bathroom
+            Door(new Vector3(-1.55f, 0, 0), 0);    // living - bedroom
+            Box("BigPlant", root, new Vector3(-4.5f, 0.615f, -0.55f), new Vector3(0.71f, 1.23f, 0.63f), new Color(.2f, .5f, .2f));
             Box("Sofa", root, new Vector3(-3, 0.45f, -3.6f), new Vector3(2.3f, 0.9f, 0.95f), Blue, PrimitiveType.Cube, new Vector3(0, 180, 0)); // faces the TV
             Box("Bed", root, new Vector3(-3, 0.3f, 3.5f), new Vector3(1.8f, 0.6f, 2.2f), Wood);
             // Kitchen run along the south wall: cabinets, sink, stove, fridge; worktop clutter; dining table in the middle.
@@ -168,7 +177,7 @@ namespace Twin.EditorTools
             Device<ParticleDevice>(hum, "humidifier-bedroom-01", "Bedroom humidifier", "bedroom", "mister", "diffuser").effect = Particles(hum.transform, new Color(1, 1, 1, .6f), Vector3.up);
 
             Device<EnvSensor>(Box("EnvSensor", root, new Vector3(-0.11f, 1.1f, -2.2f), new Vector3(0.04f, 0.12f, 0.08f), White), "env-living-01", "Living room climate sensor", "living room", "thermometer", "temperature sensor");
-            Cam(root, "camera-door-01", "Front door camera", "front door", new Vector3(5.2f, 1.25f, -3.0f), new Vector3(8f, 0.8f, -2.2f)); // doorbell cam beside the front door
+            Cam(root, "camera-door-01", "Front door camera", "front door", new Vector3(5.2f, 1.25f, -3.3f), new Vector3(8f, 0.8f, -2.2f)); // doorbell cam beside the front door
             End("Home");
         }
 
@@ -217,18 +226,20 @@ namespace Twin.EditorTools
             ti.east = Signal(go.transform, "East", new Vector3(5, 0, 5), 270);
             ti.west = Signal(go.transform, "West", new Vector3(-5, 0, -5), 90);
 
-            foreach (var (b, x, z) in new[] { ("Building", 14f, 14f), ("Building2", -14f, 14f), ("Building3", 14f, -14f), ("Shop", -14f, -14f) })
-                Box(b, root, new Vector3(x, 6f, z), new Vector3(16f, 12f, 16f), new Color(.6f, .6f, .65f));
+            foreach (var (b, x, z) in new[] { ("Building", 17.7f, 12.25f), ("Building3", 17.7f, -12.25f) })
+                Box(b, root, new Vector3(x, 6.75f, z), new Vector3(21.43f, 13.5f, 10.46f), new Color(.6f, .6f, .65f)); // office
+            foreach (var (b, x, z) in new[] { ("Building2", -14.3f, 14.3f), ("Shop", -14.3f, -14.3f) })
+                Box(b, root, new Vector3(x, 5f, z), new Vector3(14.59f, 10f, 14.65f), new Color(.6f, .6f, .65f));      // bank
             Box("Car", root, new Vector3(-2f, 0.91f, 14f), new Vector3(2.05f, 1.82f, 5.2f), Blue); // Models/Car.fbx: Mercedes-Benz GLS 580
             Box("Taxi", root, new Vector3(14f, 0.75f, 2f), new Vector3(4.2f, 1.5f, 1.9f), Color.red);
             Box("Van", root, new Vector3(-2f, 1f, -16f), new Vector3(2f, 2f, 4.6f), White);
             Box("Delivery", root, new Vector3(-20f, 1.1f, -2f), new Vector3(5f, 2.2f, 2.1f), White);
             Box("SportsCar", root, new Vector3(2f, 0.6f, 20f), new Vector3(1.9f, 1.2f, 4.2f), Color.red);
             Box("LuxurySUV", root, new Vector3(-6.8f, 0.8f, 20f), new Vector3(1.9f, 1.6f, 4.4f), Dark);
-            foreach (var (x, z) in new[] { (5.5f, 12f), (-5.5f, -12f), (12f, -5.5f), (-12f, 5.5f) })
-                StreetLamp(root, new Vector3(x, 2.5f, z));
+            foreach (var (x, z, dx, dz) in new[] { (5.5f, 12f, -1f, 0f), (-5.5f, -12f, 1f, 0f), (12f, -5.5f, 0f, 1f), (-12f, 5.5f, 0f, -1f) })
+                StreetLamp(root, new Vector3(x, 0, z), new Vector3(dx, 0, dz));
             Device<EnvSensor>(Box("EnvSensor", root, new Vector3(6, 3, -6), Vector3.one * 0.2f, Blue), "env-intersection-01", "Roadside weather sensor", "main crossroads", "temperature sensor");
-            foreach (var z in new[] { -24f, -16f, 18f, 26f }) StreetLamp(root, new Vector3(5.5f, 2.5f, z));
+            foreach (var z in new[] { -24f, -16f, 18f, 26f }) StreetLamp(root, new Vector3(5.5f, 0, z), Vector3.left);
             Neon(root, "NeonSign", new Vector3(-6.2f, 3f, -9f), new Vector3(0.05f, 0.5f, 5f), new Color(1f, .2f, .8f));
             Neon(root, "NeonSign", new Vector3(-9f, 1.5f, -6.2f), new Vector3(5f, 0.3f, 0.05f), new Color(.1f, .8f, 1f));
             var egoT = Ego(root, "Main crossroads, north exit", 25, 6f, new[] { new Vector3(2, 0, -29), new Vector3(2, 0, -7), new Vector3(2, 0, 29) });
@@ -505,7 +516,10 @@ namespace Twin.EditorTools
             ["Parcel"] = "box_cardboard_b02", ["ConveyorModule"] = "conveyor_belt_a05", ["Pallet"] = "pallet_block_a07",
             ["Shelf"] = "rack_f04", ["RackLong"] = "rack_long_empty_a01", ["OfficeChair"] = "chair_office_amf_black_a01",
             ["Trashcan"] = "bin_waste_a04",
-            ["Fridge"] = "appliance_refrigerator_twoDoor_a01", ["Sofa"] = "furniture_couch_a01", ["TV"] = "tv_oled77g6wua", ["Bus"] = "urbanverse_bus_1533810c", ["BaseCabinet"] = "fixture_cabinet_single_a01", ["Sink"] = "sanitary_sink_wallMounted_a01",
+            ["Fridge"] = "appliance_refrigerator_twoDoor_a01", ["Sofa"] = "furniture_couch_a01", ["TV"] = "tv_oled77g6wua", ["Bus"] = "urbanverse_bus_1533810c",
+            ["Building"] = "urbanverse_office_building_f00c61ef", ["Building3"] = "urbanverse_office_building_f00c61ef",
+            ["Building2"] = "urbanverse_bank_8d9a91d6", ["Shop"] = "urbanverse_bank_8d9a91d6", ["StreetLight"] = "urbanverse_street_light_28014931",
+            ["InteriorDoor"] = "interior_door", ["BigPlant"] = "decor_plant_big_potted_c01", ["BaseCabinet"] = "fixture_cabinet_single_a01", ["Sink"] = "sanitary_sink_wallMounted_a01",
             ["CoffeeTable"] = "furniture_table_coffee_low_a01", ["Plant"] = "decor_plant_dried_vase_a01", ["Painting"] = "decor_painting_a01",
             ["Kettle"] = "kitchenware_kettle_r01", ["Toaster"] = "appliance_toaster_a01", ["Cup"] = "kitchenware_cup_d01", ["Tote"] = "container_gray_c04", ["Crate"] = "crate_blue_a01", ["Monitor"] = "computer_monitor_office_a01",
         };
@@ -633,15 +647,19 @@ namespace Twin.EditorTools
         }
 
         // Street lamp model + a warm downlight and glowing head that only switch on in the night (autopilot) view.
-        static void StreetLamp(Transform root, Vector3 pos)
+        // UrbanVerse SimReady street light: pole at model x = +1.79, arm reaching 3.6 m towards -x, head at ~4.7 m.
+        // `pole` is the foot of the pole, `over` the (horizontal) direction the arm reaches out over the road.
+        static void StreetLamp(Transform root, Vector3 pole, Vector3 over)
         {
-            var lamp = Box("StreetLight", root, pos, new Vector3(1.2f, 5f, 1.2f), Grey);
-            var night = NightRig(lamp.transform, pos + Vector3.up * 2.3f);
+            var rot = Quaternion.LookRotation(over) * Quaternion.Euler(0, 90, 0); // model -x -> over
+            var lamp = Box("StreetLight", root, pole - rot * new Vector3(1.79f, 0, 0) + Vector3.up * 2.5f, new Vector3(4.29f, 5f, 0.48f), Grey, PrimitiveType.Cube, rot.eulerAngles);
+            var head = pole + over * 3.6f + Vector3.up * 4.6f;
+            var night = NightRig(lamp.transform, head);
             night.transform.rotation = Quaternion.Euler(90, 0, 0);
             var l = night.AddComponent<Light>();
-            l.type = LightType.Spot; l.spotAngle = 120; l.innerSpotAngle = 60; l.range = 16; l.intensity = 14;
+            l.type = LightType.Spot; l.spotAngle = 120; l.innerSpotAngle = 60; l.range = 18; l.intensity = 16;
             l.color = new Color(1f, .78f, .5f); l.shadows = LightShadows.None;
-            Glow("Head", night.transform, pos + Vector3.up * 2.35f, new Vector3(.45f, .12f, .45f), new Color(1f, .8f, .55f), 6f).transform.rotation = Quaternion.identity;
+            Glow("Head", night.transform, head - Vector3.up * 0.05f, new Vector3(.5f, .04f, .25f), new Color(1f, .8f, .55f), 6f).transform.rotation = rot;
         }
 
         // Emissive sign with a soft coloured light, night view only.
