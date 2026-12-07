@@ -17,7 +17,10 @@ over the MQTT contract in *Backend Interface Specification v0.1*, section 6.
 | **Home** | **Sorting** | **Parking, autopilot view at dusk** |
 | ![](Docs/Home_main.png) | ![](Docs/Sorting_main.png) | ![](Docs/Parking_fsd.png) |
 
-![SO-ARM101 gripping a parcel](Docs/SoArm_grasp.png)
+| **Home, evening (homely style)** | **Home, night (neon style, N)** | **Sorting, NVIDIA SimReady assets** |
+| ![](Docs/Home_evening.png) | ![](Docs/Home_neon.png) | ![](Docs/Sorting_simready.png) |
+
+![SO-ARM101 gripping a SimReady parcel over the roller conveyor](Docs/SoArm_grasp.png)
 
 Without a broker the scene still runs: the status bar says `MQTT: offline`. To drive devices from the
 click panel without Member A's backend, clear **Backend Url** on the `Twin` object (commands then run locally).
@@ -100,6 +103,31 @@ Link modes (`set_link_mode {mode}`):
 Other actions: `home`, `set_joints {shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper}`, `gripper {position 0-100}`.
 See `../soarm-bridge/README.md` for the hardware side.
 
+### Photoreal warehouse assets (NVIDIA SimReady)
+
+The sorting line uses NVIDIA SimReady assets from [SimReady Central](https://huggingface.co/spaces/nvidia/simready-central):
+roller conveyor modules, cardboard parcels, a pallet, racks, an office chair and a waste bin. They are CC-BY-4.0; see
+`Assets/Twin/Models/SimReady/ATTRIBUTION.md`. Unity cannot read OpenUSD, so `Tools/usd2unity.py` (`pip install usd-core pillow`)
+converts an asset into a gzip mesh, textures and `materials.json`.
+
+The scene builder turns each converted asset into URP Lit materials and a prefab (`SimReadyImport.cs`).
+`SimReadyMesh.cs` loads the mesh when the scene opens. To add another asset:
+
+1. Download it: `huggingface_hub.snapshot_download("nvidia/simready-assets", repo_type="dataset", allow_patterns=["<asset>/simready_usd/*", ...])`.
+2. Convert it: `python Tools/usd2unity.py <asset>/simready_usd/sm_<asset>_01.usd Assets/Twin/Models/SimReady/<asset>`.
+3. Map a part name to it in the `SimReady` table in `TwinSceneBuilder.cs`.
+
+### Home styles (after NeonPlan 3D)
+
+The Home scene takes its looks from [NeonPlan 3D](https://github.com/Mastershort/neonplan3d) (concept only, no code copied):
+
+| Style | Look |
+|---|---|
+| Homely (day) | Oak floorboards, kitchen and bath tiles, warm walls, doorways and a window. |
+| Neon (night) | The house turns navy with glowing cyan wall and floor edges. Lights keep their warm glow and devices keep their signal colours. |
+
+Auto switches between them with `DayCycle`. **N** cycles Auto → Homely → Neon, and agents can use the view action `style {name: auto|homely|neon}`.
+
 ### Time of day
 
 `DayCycle` follows the PC clock by default: sun angle and colour, ambient light, fog and sky exposure.
@@ -118,6 +146,7 @@ evening → night → clock. Agents can set it with view action `time {hour}` or
 | Tab | Back to the overview (macro view) |
 | F | Autopilot view: chase camera behind the ego car, blue path ribbon, chevrons, driving HUD |
 | T | Cycle time of day (morning, noon, afternoon, evening, night, follow clock) |
+| N | Home style: auto, homely, neon |
 
 ## Files
 
@@ -128,6 +157,8 @@ evening → night → clock. Agents can set it with view action `time {hour}` or
 | `Assets/Twin/Scripts/TwinDevice.cs` | Base class for every device: `Actions`, `Reject`, `Run`, `Readings`, `State` |
 | `Assets/Twin/Scripts/Devices/*.cs` | Barrier, GeomagneticSensor, ParkingDisplay, LightSwitch, Curtain, ParticleDevice (AC / humidifier), TrafficIntersection, Conveyor, SoArm101, EnvSensor, TwinCamera |
 | `Assets/Twin/Scripts/StlMesh.cs` | STL loader and URDF → Unity frame conversion |
+| `Assets/Twin/Scripts/SimReadyMesh.cs`, `Editor/SimReadyImport.cs`, `Tools/usd2unity.py` | NVIDIA SimReady (OpenUSD) → Unity pipeline |
+| `Assets/Twin/Scripts/HomeStyle.cs` | Homely / neon home styles |
 | `Assets/Twin/Scripts/DayCycle.cs`, `EgoDrive.cs`, `TwinStyle.cs` | Time of day; ego car driving its route; autopilot view and HUD |
 | `Assets/Twin/Scripts/RoamCamera.cs`, `DeviceInspector.cs` | Roam mode, click-to-control panel |
 | `Assets/Twin/Editor/TwinSceneBuilder.cs` | Greybox scene generator for all four scenarios |

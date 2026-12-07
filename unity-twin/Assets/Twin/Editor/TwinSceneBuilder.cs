@@ -5,6 +5,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using Twin.EditorTools;
 
 namespace Twin.EditorTools
 {
@@ -80,15 +81,41 @@ namespace Twin.EditorTools
         static void Home()
         {
             var root = Begin("smart-home", "Home", new Vector3(0, 9, -9), new Vector3(0, 0, 0.5f));
-            // 2x2 rooms, 5x5 m each, cut-away 1 m walls so the roam camera can see in.
-            var rooms = new[] { ("living", "living room", -2.5f, -2.5f), ("kitchen", "kitchen", 2.5f, -2.5f), ("bedroom", "bedroom", -2.5f, 2.5f), ("bathroom", "bathroom", 2.5f, 2.5f) };
-            foreach (var (name, room, x, z) in rooms)
+            // 2x2 rooms, 5x5 m each. Cut-away 1.4 m walls (so the camera sees in) with doorways and a living-room window.
+            // Look after NeonPlan 3D: homely wood/tile by day, HomeStyle turns it neon at night.
+            root.gameObject.AddComponent<HomeStyle>();
+            var oak = new Color(.46f, .31f, .19f); // real interior albedos: the top-down sun view blows out lighter values
+            var rooms = new[] { ("living", "living room", -2.5f, -2.5f, oak), ("kitchen", "kitchen", 2.5f, -2.5f, new Color(.5f, .49f, .46f)),
+                ("bedroom", "bedroom", -2.5f, 2.5f, new Color(.55f, .4f, .26f)), ("bathroom", "bathroom", 2.5f, 2.5f, new Color(.42f, .5f, .54f)) };
+            foreach (var (name, room, x, z, floorC) in rooms)
             {
-                var r = Box(name, root, new Vector3(x, -0.05f, z), new Vector3(5, 0.1f, 5), Floor);
-                Box("WallN", r.transform, new Vector3(x, 0.5f, z + 2.45f), new Vector3(5, 1, 0.1f), Wall);
-                Box("WallW", r.transform, new Vector3(x - 2.45f, 0.5f, z), new Vector3(0.1f, 1, 5), Wall);
-                Lamp(root, $"light-{name}-01", room, new Vector3(x, 2.4f, z));
+                Box(name, root, new Vector3(x, -0.05f, z), new Vector3(5, 0.1f, 5), floorC);
+                if (name == "kitchen" || name == "bathroom") // tile grout
+                    for (float g = -2.5f + 0.5f; g < 2.5f; g += 0.5f)
+                    {
+                        Box("Grout", root, new Vector3(x + g, 0.001f, z), new Vector3(0.015f, 0.002f, 5), floorC * 0.8f);
+                        Box("Grout", root, new Vector3(x, 0.001f, z + g), new Vector3(5, 0.002f, 0.015f), floorC * 0.8f);
+                    }
+                else // floorboards
+                    for (float g = -2.5f + 0.18f; g < 2.5f; g += 0.18f)
+                        Box("Board", root, new Vector3(x, 0.001f, z + g), new Vector3(5, 0.002f, 0.008f), floorC * 0.82f);
+                // neon floor outline (night style)
+                foreach (var (dx, dz, sx, sz) in new[] { (0f, -2.38f, 4.76f, .04f), (0f, 2.38f, 4.76f, .04f), (-2.38f, 0f, .04f, 4.76f), (2.38f, 0f, .04f, 4.76f) })
+                    Glow("NeonEdge", root, new Vector3(x + dx, 0.012f, z + dz), new Vector3(sx, 0.01f, sz), new Color(.1f, .9f, 1f), 3f).SetActive(false);
+                Lamp(root, $"light-{name}-01", room, new Vector3(x, 2.1f, z));
             }
+            const float H = 1.4f;
+            // Outer walls; gaps are doorways (and the living-room window, which keeps a low sill).
+            WallSeg(root, new Vector2(-5, -5), new Vector2(-4.5f, -5), H);
+            WallSeg(root, new Vector2(-4.5f, -5), new Vector2(-1.5f, -5), 0.45f);           // window sill under the curtain
+            WallSeg(root, new Vector2(-1.5f, -5), new Vector2(5, -5), H);
+            WallSeg(root, new Vector2(-5, 5), new Vector2(5, 5), H);
+            WallSeg(root, new Vector2(-5, -5), new Vector2(-5, 5), H);
+            WallSeg(root, new Vector2(5, -5), new Vector2(5, -2.6f), H);                    // front door gap z -2.6..-1.7
+            WallSeg(root, new Vector2(5, -1.7f), new Vector2(5, 5), H);
+            // Inner walls with doors: living-kitchen, bedroom-bathroom, living-bedroom.
+            WallSeg(root, new Vector2(0, -5), new Vector2(0, -1.6f), H); WallSeg(root, new Vector2(0, -0.7f), new Vector2(0, 1.6f), H); WallSeg(root, new Vector2(0, 2.5f), new Vector2(0, 5), H);
+            WallSeg(root, new Vector2(-5, 0), new Vector2(-2f, 0), H); WallSeg(root, new Vector2(-1.1f, 0), new Vector2(5, 0), H);
             Box("Sofa", root, new Vector3(-3, 0.4f, -3.5f), new Vector3(2.2f, 0.8f, 0.9f), Blue);
             Box("Bed", root, new Vector3(-3, 0.3f, 3.5f), new Vector3(1.8f, 0.6f, 2.2f), Wood);
             for (int i = 0; i < 3; i++) Box("Counter", root, new Vector3(0.9f + i * 0.9f, 0.45f, -4.6f), new Vector3(0.9f, 0.9f, 0.6f), Grey);
@@ -116,13 +143,13 @@ namespace Twin.EditorTools
             Box("Cloth", panel, new Vector3(-3f, 1.2f, -4.95f), new Vector3(3, 1.6f, 0.05f), new Color(.7f, .2f, .3f));
             Device<Curtain>(curtainGo, "curtain-living-01", "Living room curtain", "living room", "blinds", "drapes", "window curtain").panel = panel;
 
-            var ac = Box("AirConditioner", root, new Vector3(-0.4f, 2.2f, -3f), new Vector3(0.25f, 0.3f, 1f), White);
+            var ac = Box("AirConditioner", root, new Vector3(-0.2f, 1.15f, -3f), new Vector3(0.25f, 0.3f, 1f), White);
             Device<ParticleDevice>(ac, "ac-living-01", "Living room air conditioner", "living room", "AC", "aircon", "air conditioning", "cooler").effect = Particles(ac.transform, new Color(.7f, .9f, 1f), Vector3.left);
             var hum = Box("Humidifier", root, new Vector3(-1f, 0.25f, 4f), new Vector3(0.3f, 0.5f, 0.3f), White, PrimitiveType.Cylinder);
             Device<ParticleDevice>(hum, "humidifier-bedroom-01", "Bedroom humidifier", "bedroom", "mister", "diffuser").effect = Particles(hum.transform, new Color(1, 1, 1, .6f), Vector3.up);
 
-            Device<EnvSensor>(Box("EnvSensor", root, new Vector3(-0.3f, 1.5f, -1f), Vector3.one * 0.12f, Blue), "env-living-01", "Living room climate sensor", "living room", "thermometer", "temperature sensor");
-            Cam(root, "camera-door-01", "Front door camera", "front door", new Vector3(4.6f, 2.3f, -4.6f), new Vector3(0, 0.5f, 0));
+            Device<EnvSensor>(Box("EnvSensor", root, new Vector3(-0.11f, 1.1f, -2.2f), new Vector3(0.04f, 0.12f, 0.08f), White), "env-living-01", "Living room climate sensor", "living room", "thermometer", "temperature sensor");
+            Cam(root, "camera-door-01", "Front door camera", "front door", new Vector3(5.2f, 1.25f, -3.0f), new Vector3(8f, 0.8f, -2.2f)); // doorbell cam beside the front door
             End("Home");
         }
 
@@ -198,15 +225,10 @@ namespace Twin.EditorTools
             foreach (var x in new[] { -1.1f, 1.1f }) Box("SafetyLine", root, new Vector3(x, 0.002f, 0), new Vector3(0.1f, 0.004f, 9f), Yellow);
             // Belt surface (the Conveyor device moves items along its local z) on an aluminium frame with legs and end drums.
             var belt = Box("Conveyor", root, new Vector3(0, 0.77f, 0), new Vector3(0.9f, 0.06f, 8f), new Color(.09f, .09f, .1f));
+            belt.GetComponent<Renderer>().enabled = false; // device transform + click target; the visible belt is the SimReady module
             var alu = new Color(.72f, .74f, .76f);
-            foreach (var x in new[] { -0.52f, 0.52f })
-            {
-                Box("Rail", root, new Vector3(x, 0.76f, 0), new Vector3(0.08f, 0.16f, 8.2f), alu);
-                for (float z = -3.6f; z <= 3.7f; z += 1.8f) Box("Leg", root, new Vector3(x, 0.35f, z), new Vector3(0.07f, 0.7f, 0.07f), alu);
-            }
-            for (float z = -3.6f; z <= 3.7f; z += 1.8f) Box("Brace", root, new Vector3(0, 0.25f, z), new Vector3(1.04f, 0.05f, 0.05f), alu);
-            foreach (var z in new[] { -4.05f, 4.05f }) Box("Drum", root, new Vector3(0, 0.74f, z), new Vector3(0.18f, 0.96f, 0.18f), Grey, PrimitiveType.Cylinder, Vector3.forward * 90);
-            Box("Motor", root, new Vector3(0.68f, 0.6f, 4.0f), new Vector3(0.22f, 0.3f, 0.22f), Blue, PrimitiveType.Cylinder, Vector3.forward * 90);
+            // ponytail: 6 x 1.4 m SimReady conveyor modules (scaled 0.7 so the belt top sits at ~0.8 m); retune if the model changes.
+            for (int i = 0; i < 6; i++) Box("ConveyorModule", root, new Vector3(0, 0.41f, -3.5f + i * 1.4f), new Vector3(0.8f, 0.82f, 1.4f), Dark);
             var items = new List<Transform>();
             var colors = new[] { Color.red, Color.green, Blue, Yellow, Color.red };
             for (int i = 0; i < colors.Length; i++)
@@ -226,22 +248,24 @@ namespace Twin.EditorTools
             so.conveyor = conv;
             so.pickPoint = Pivot("PickPoint", root, new Vector3(0, 0.91f, 2.6f));
             so.placePoint = Pivot("PlacePoint", root, new Vector3(1.2f, 0.6f, 3.3f));
-            Box("Shelf", root, new Vector3(-5f, 1.5f, 4f), new Vector3(3f, 3f, 1f), Wood);
+            Box("Shelf", root, new Vector3(-5f, 0.98f, 4.6f), new Vector3(2.11f, 1.95f, 0.46f), Grey);
             var panelBox = Box("ControlPanel", root, new Vector3(-1.5f, 0.6f, -4.5f), new Vector3(0.8f, 1.2f, 0.5f), new Color(.85f, .85f, .82f));
             Box("HMI", panelBox.transform, new Vector3(-1.5f, 0.85f, -4.24f), new Vector3(0.45f, 0.3f, 0.02f), Dark);
             Box("EStop", panelBox.transform, new Vector3(-1.3f, 0.45f, -4.24f), new Vector3(0.1f, 0.03f, 0.1f), Color.red, PrimitiveType.Cylinder, Vector3.right * 90);
             Box("Start", panelBox.transform, new Vector3(-1.65f, 0.45f, -4.24f), new Vector3(0.07f, 0.03f, 0.07f), Color.green, PrimitiveType.Cylinder, Vector3.right * 90);
             Box("Bin", root, new Vector3(1.2f, 0.3f, 3.3f), new Vector3(0.8f, 0.6f, 0.8f), Wood);
-            for (int i = 0; i < 3; i++) Box("Parcel", root, new Vector3(-5.8f + i * 0.8f, 0.3f, 2.8f), Vector3.one * 0.6f, Wood);
+            Box("Pallet", root, new Vector3(-5f, 0.07f, 2.6f), new Vector3(0.8f, 0.14f, 1.2f), Wood);
+            foreach (var z in new[] { 2.3f, 2.9f }) Box("Parcel", root, new Vector3(-5f, 0.44f, z), Vector3.one * 0.58f, Wood);
+            Box("Parcel", root, new Vector3(-5f, 1.02f, 2.6f), Vector3.one * 0.58f, Wood);
             Box("Desk", root, new Vector3(-3.5f, 0.4f, -4.5f), new Vector3(1.6f, 0.8f, 0.8f), Wood);
             Box("Monitor", root, new Vector3(-3.5f, 1.05f, -4.6f), new Vector3(0.6f, 0.5f, 0.2f), Dark);
             Box("Keyboard", root, new Vector3(-3.5f, 0.82f, -4.3f), new Vector3(0.45f, 0.03f, 0.15f), Dark);
             Box("Laptop", root, new Vector3(-2.9f, 0.9f, -4.4f), new Vector3(0.35f, 0.2f, 0.25f), Grey);
             Box("OfficeChair", root, new Vector3(-3.5f, 0.5f, -3.7f), new Vector3(0.6f, 1f, 0.6f), Dark);
             Box("Trashcan", root, new Vector3(-2.4f, 0.25f, -4.6f), new Vector3(0.3f, 0.5f, 0.3f), Grey);
-            Box("RackClosed", root, new Vector3(-5f, 1f, -1f), new Vector3(2.2f, 2f, 0.6f), Wood);
+            Box("RackLong", root, new Vector3(-4.5f, 1.5f, -6.2f), new Vector3(4f, 3f, 1.08f), Grey);
 
-            Device<EnvSensor>(Box("EnvSensor", root, new Vector3(-3, 1.5f, 0), Vector3.one * 0.15f, Blue), "env-workshop-01", "Workshop climate sensor", "workshop", "temperature sensor");
+            Device<EnvSensor>(Box("EnvSensor", root, new Vector3(-4.1f, 0.86f, -4.7f), new Vector3(0.12f, 0.12f, 0.06f), White), "env-workshop-01", "Workshop climate sensor", "workshop", "temperature sensor");
             Cam(root, "camera-sorting-01", "Sorting line camera", "sorting line", new Vector3(0, 4, -4), new Vector3(0, 0.8f, 0));
             End("Sorting");
         }
@@ -361,6 +385,15 @@ namespace Twin.EditorTools
             ["Shelf"] = "furniture-kit/bookcaseOpen", ["Bin"] = "furniture-kit/cardboardBoxOpen", ["Parcel"] = "furniture-kit/cardboardBoxClosed",
         };
 
+        // Photoreal NVIDIA SimReady assets (CC-BY-4.0, huggingface.co/datasets/nvidia/simready-assets), converted by
+        // Tools/usd2unity.py into Assets/Twin/Models/SimReady/<asset>/. They win over the Kenney stand-ins.
+        static readonly Dictionary<string, string> SimReady = new Dictionary<string, string>
+        {
+            ["Parcel"] = "box_cardboard_b02", ["ConveyorModule"] = "conveyor_belt_a05", ["Pallet"] = "pallet_block_a07",
+            ["Shelf"] = "rack_f04", ["RackLong"] = "rack_long_empty_a01", ["OfficeChair"] = "chair_office_amf_black_a01",
+            ["Trashcan"] = "bin_waste_a04",
+        };
+
         static GameObject FindModel(string name)
         {
             foreach (var ext in new[] { "prefab", "fbx", "obj", "glb", "gltf" })
@@ -368,6 +401,7 @@ namespace Twin.EditorTools
                 var m = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Twin/Models/{name}.{ext}");
                 if (m != null) return m;
             }
+            if (SimReady.TryGetValue(name, out var sr) && SimReadyImport.Prefab(sr) is GameObject srp) return srp;
             return Kenney.TryGetValue(name, out var k) ? AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Twin/Models/Kenney/{k}.fbx") : null;
         }
 
@@ -430,11 +464,23 @@ namespace Twin.EditorTools
             return tm;
         }
 
+        // Wall segment between two floor points (x,z), 0.1 m thick, plus its neon top edge for the night style.
+        static void WallSeg(Transform root, Vector2 a, Vector2 b, float height)
+        {
+            var mid = (a + b) / 2; var d = b - a;
+            bool alongX = Mathf.Abs(d.x) > Mathf.Abs(d.y);
+            float len = d.magnitude + 0.1f;
+            var size = alongX ? new Vector3(len, height, 0.1f) : new Vector3(0.1f, height, len);
+            Box("Wall", root, new Vector3(mid.x, height / 2, mid.y), size, new Color(.6f, .57f, .52f)); // warm greige, not paper white
+            Glow("NeonEdge", root, new Vector3(mid.x, height + 0.01f, mid.y), new Vector3(size.x + 0.02f, 0.03f, size.z + 0.02f), new Color(.1f, .9f, 1f), 4f).SetActive(false);
+        }
+
         static void Lamp(Transform root, string id, string room, Vector3 pos)
         {
             var bulb = Box(id, root, pos, Vector3.one * 0.25f, Color.gray, PrimitiveType.Sphere);
             var l = bulb.AddComponent<Light>();
-            l.type = LightType.Point; l.range = 6; l.intensity = 1.5f; l.enabled = false; // LightSwitch starts off
+            l.type = LightType.Point; l.range = 5.5f; l.intensity = 4f; l.color = new Color(1f, .82f, .6f); l.enabled = false; // warm bulb; LightSwitch starts off
+            l.shadows = LightShadows.Soft;
             var sw = Device<LightSwitch>(bulb, id, $"{room} light", room, "lamp", "ceiling light", "lights");
             sw.lamp = l; sw.bulb = bulb.GetComponentInChildren<Renderer>();
         }
@@ -651,6 +697,7 @@ namespace Twin.EditorTools
             Device<TwinCamera>(go, id, title, location, "camera", "CCTV", "webcam");
             var body = Box("Body", go.transform, pos, new Vector3(0.3f, 0.25f, 0.5f), Dark);
             body.transform.rotation = go.transform.rotation;
+            if (pos.y > 1.6f) Box("CamPole", go.transform, new Vector3(pos.x, pos.y / 2 - 0.15f, pos.z), new Vector3(0.1f, pos.y - 0.3f, 0.1f), Grey, PrimitiveType.Cylinder);
         }
 
         static readonly Dictionary<Color, Material> mats = new Dictionary<Color, Material>();

@@ -1,0 +1,13 @@
+[
+ {
+  "name": "opaque__cardboard__unique_box_cardboard_b",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/T_Cardbox_B2_Albedo_1.jpg",
+  "normal": "Textures/T_Cardbox_B2_Normal_1.png",
+  "ms": "Textures/T_Cardbox_B2_ORM_1_MS.png"
+ }
+]

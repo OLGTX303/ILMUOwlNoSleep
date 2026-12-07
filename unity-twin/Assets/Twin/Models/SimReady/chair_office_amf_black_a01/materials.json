@@ -1,0 +1,42 @@
+[
+ {
+  "name": "opaque__metal__painted_black_a",
+  "color": [
+   0.012657631188631058,
+   0.012657631188631058,
+   0.012657631188631058
+  ],
+  "normal": "Textures/T_Metal_Painted_White_Rough_A_Normal.png",
+  "ms": "Textures/T_Metal_Painted_White_Rough_A_ORM_MS.png"
+ },
+ {
+  "name": "opaque__plastic__rough_black_a",
+  "color": [
+   0.006032608449459076,
+   0.006032608449459076,
+   0.006032608449459076
+  ],
+  "normal": "Textures/T_Plastic_Grainy_A1_Normal.png",
+  "ms": "Textures/T_Plastic_Grainy_A1_ORM_MS.png"
+ },
+ {
+  "name": "opaque__fabric__black_a",
+  "color": [
+   0.00800173357129097,
+   0.00800173357129097,
+   0.00800173357129097
+  ],
+  "normal": "Textures/T_Polyester_Gray_LinePattern_Normal.png",
+  "ms": "Textures/T_Polyester_Gray_LinePattern_ORM_MS.png"
+ },
+ {
+  "name": "opaque__plastic__grainy_black_a",
+  "color": [
+   0.010034885257482529,
+   0.010034885257482529,
+   0.010034885257482529
+  ],
+  "normal": "Textures/T_Plastic_Black_A_Normal.png",
+  "ms": "Textures/T_Plastic_Black_A_ORM_MS.png"
+ }
+]

@@ -1,0 +1,24 @@
+[
+ {
+  "name": "opaque__wood__new_a",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/T_Wood_New_A1_Albedo.jpg",
+  "normal": "Textures/T_Wood_New_A1_Normal.png",
+  "ms": "Textures/T_Wood_New_A1_ORM_MS.png"
+ },
+ {
+  "name": "opaque__metal__glossy_a",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/T_Metal_Glossy_A_Albedo_1.jpg",
+  "normal": "Textures/T_Metal_Glossy_A_Normal_1.png",
+  "ms": "Textures/T_Metal_Glossy_A_ORM_1_MS.png"
+ }
+]

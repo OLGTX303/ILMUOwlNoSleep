@@ -1,0 +1,97 @@
+[
+ {
+  "name": "opaque__metal__aluminum_brushed_a",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/T_Aluminium_Brushed_A1_Albedo.jpg",
+  "normal": "Textures/T_Aluminium_Brushed_A1_Normal.png",
+  "ms": "Textures/T_Aluminium_Brushed_A1_ORM_MS.png"
+ },
+ {
+  "name": "opaque__rubber__blue_a",
+  "color": [
+   0.008568058721721172,
+   0.009134062565863132,
+   0.018500223755836487
+  ],
+  "normal": "Textures/T_Plastic_Orange_A_Normal.png"
+ },
+ {
+  "name": "opaque__plastic__unique_trim_a",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/T_ConveyorBelt_A01_Trim_Albedo.jpg",
+  "normal": "Textures/T_ConveyorBelt_A01_Trim_Normal.png",
+  "ms": "Textures/T_ConveyorBelt_A01_Trim_ORM_MS.png"
+ },
+ {
+  "name": "opaque__plastic__rough_black_a",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/T_Plastic_Rough_Black_A_Albedo.jpg",
+  "normal": "Textures/T_Plastic_Rough_Black_A_Normal.png",
+  "ms": "Textures/T_Plastic_Rough_Black_A_ORM_MS.png"
+ },
+ {
+  "name": "opaque__paper__unique_decal_a",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/T_ConveyorsBelt_A01_Decal_Albedo.jpg",
+  "ms": "Textures/T_ConveyorsBelt_A01_Decal_ORM_MS.png"
+ },
+ {
+  "name": "opaque__metal__painted_blue_a",
+  "color": [
+   0.006995136383920908,
+   0.034339748322963715,
+   0.304987370967865
+  ],
+  "normal": "Textures/T_MetalPainted_White_Glossy_A_Normal.png",
+  "ms": "Textures/T_MetalPainted_White_Glossy_A_ORM_MS.png"
+ },
+ {
+  "name": "opaque__metal__glossy_a",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/T_Metal_Glossy_A_Albedo.jpg",
+  "normal": "Textures/T_Metal_Glossy_A_Normal.png",
+  "ms": "Textures/T_Metal_Glossy_A_ORM_MS.png"
+ },
+ {
+  "name": "opaque__metal__steel_a",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/T_Steel_A1_Albedo.jpg",
+  "normal": "Textures/T_Steel_A1_Normal.png",
+  "ms": "Textures/T_Steel_A1_ORM_MS.png"
+ },
+ {
+  "name": "opaque__plastic__orange_a",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/T_Plastic_Orange_A_Albedo.jpg",
+  "normal": "Textures/T_Plastic_Orange_A_Normal.png",
+  "ms": "Textures/T_Plastic_Orange_A_ORM_MS.png"
+ }
+]

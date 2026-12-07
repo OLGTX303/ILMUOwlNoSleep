@@ -121,6 +121,7 @@ namespace Twin
                 day.hourOverride = (string)o["mode"] == "auto" || o["hour"] == null ? -1 : Mathf.Repeat((float)o["hour"], 24f);
                 return;
             }
+            if ((string)o["action"] == "style") { HomeStyle.Instance?.SetStyle((string)o["name"] ?? "auto"); return; }
             if ((string)o["action"] == "autopilot") { FindFirstObjectByType<TwinStyle>()?.Apply((bool?)o["on"] ?? true); return; }
             var roam = FindFirstObjectByType<RoamCamera>();
             if (roam == null) return;

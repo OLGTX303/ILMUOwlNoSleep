@@ -17,6 +17,8 @@ namespace Twin.Devices
 
         void Start() { Apply(); }
 
+        public void SetOn(bool value) { on = value; Apply(); }
+
         public override IEnumerator Run(string action, JObject p)
         {
             on = action == "toggle" ? !on : action == "on";
@@ -27,7 +29,11 @@ namespace Twin.Devices
         void Apply()
         {
             if (lamp != null) lamp.enabled = on;
-            if (bulb != null) bulb.material.color = on ? Color.yellow : Color.gray;
+            if (bulb == null) return;
+            var m = bulb.material;
+            m.color = on ? new Color(1f, .9f, .7f) : Color.gray;
+            m.EnableKeyword("_EMISSION");
+            m.SetColor("_EmissionColor", on ? new Color(1f, .78f, .5f) * 6f : Color.black); // blooms like a real bulb
         }
 
         public override void Readings(JObject r) => r["power"] = Envelope.Reading(on ? 1 : 0, "bool");

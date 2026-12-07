@@ -1,0 +1,49 @@
+[
+ {
+  "name": "m_opaque__plastic__black_a01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_plastic_black_a01_tile_alb.jpg",
+  "ms": "Textures/t_plastic_black_a01_tile_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__metal__glossy_a01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_metal_glossy_a01_tile_alb.jpg",
+  "ms": "Textures/t_metal_glossy_a01_tile_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__metal__painted_white_a01",
+  "color": [
+   0.6104915142059326,
+   0.6104963421821594,
+   0.5457248687744141
+  ],
+  "ms": "Textures/t_metal_paintedGlossy_white_a01_tile_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__plastic__red_a01",
+  "color": [
+   0.05780511349439621,
+   0.004391442984342575,
+   0.004391444846987724
+  ],
+  "ms": "Textures/t_plastic_red_a01_tile_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__metal__painted_red_a01",
+  "color": [
+   0.21952497959136963,
+   0.024157637730240822,
+   0.024157637730240822
+  ],
+  "ms": "Textures/t_metal_painted_a05_tile_orm_MS.png"
+ }
+]
