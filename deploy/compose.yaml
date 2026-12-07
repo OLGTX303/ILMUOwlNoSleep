@@ -31,7 +31,7 @@ services:
     depends_on: [mqtt]
 
   # The Unity digital twin itself, so the live twin and cameras run without a PC. Player files: deploy/unity-build/
-  # (gitignored, with UserSettings/TwinBroker.txt = "mqtt:1883"). Drop a scene from TWIN_SCENES to save CPU.
+  # (gitignored, with UserSettings/TwinBroker.txt = "mqtt:1883"). CPU rendering: Traffic alone needs ~2 cores, so the N100 runs two scenes (add Parking/Sorting with more CPU).
   unity:
     build: { context: ., dockerfile: unity.Dockerfile }
     restart: unless-stopped
@@ -39,7 +39,7 @@ services:
       - ./unity-build:/opt/twin:ro
     devices:
       - /dev/dri:/dev/dri
-    environment: { TWIN_SCENES: "${TWIN_SCENES:-Traffic Parking Sorting Home}", TWIN_FPS: "${TWIN_FPS:-10}" }
+    environment: { TWIN_SCENES: "${TWIN_SCENES:-Traffic Home}", TWIN_FPS: "${TWIN_FPS:-10}" }
     cpus: "${TWIN_CPUS:-2.5}"   # software rendering; leave the rest of the host's 4 cores to the other sites
     depends_on: [mqtt]
 
