@@ -17,8 +17,10 @@ over the MQTT contract in *Backend Interface Specification v0.1*, section 6.
 | **Home** | **Sorting** | **Parking, autopilot view at dusk** |
 | ![](Docs/Home_main.png) | ![](Docs/Sorting_main.png) | ![](Docs/Parking_fsd.png) |
 
-| **Home, evening (homely style)** | **Home, night (neon style, N)** | **Sorting, NVIDIA SimReady assets** |
+| **Home, evening (homely style)** | **Home, night (neon style, N)** | **Sorting loop: arm moves a parcel onto the return belt** |
 | ![](Docs/Home_evening.png) | ![](Docs/Home_neon.png) | ![](Docs/Sorting_simready.png) |
+
+![Kitchen with SimReady fridge, cabinets, kettle, toaster and cups](Docs/Home_kitchen.png)
 
 ![SO-ARM101 gripping a SimReady parcel over the roller conveyor](Docs/SoArm_grasp.png)
 
@@ -103,10 +105,23 @@ Link modes (`set_link_mode {mode}`):
 Other actions: `home`, `set_joints {shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper}`, `gripper {position 0-100}`.
 See `../soarm-bridge/README.md` for the hardware side.
 
-### Photoreal warehouse assets (NVIDIA SimReady)
+### Sorting floor: parcel loop, racks and smart carry car
 
-The sorting line uses NVIDIA SimReady assets from [SimReady Central](https://huggingface.co/spaces/nvidia/simready-central):
-roller conveyor modules, cardboard parcels, a pallet, racks, an office chair and a waste bin. They are CC-BY-4.0; see
+- **Parcel loop.** The infeed belt (`conveyor-01`) carries parcels to the arm and queues them at its end stop. The arm
+  sets each one down on the return belt (`conveyor-return-01`). The transfer belt (`conveyor-transfer-01`) moves it back
+  onto the infeed. A belt hands a parcel to its `next` belt at the end and keeps a 0.3 m gap between queued parcels.
+- **Racks.** Five long-span pallet racks and a steel shelf, stocked with pallets, parcels, totes and crates.
+- **Smart carry car (`agv-01`).** It loops: north rack (loads a crate) → aisle → dispatch dock (unloads) → aisle.
+  When the battery drops below 30 % it detours to its charging pad. The status strip shows green when driving,
+  amber when stopped at a station, blue when charging and red when stopped by command.
+
+### Photoreal assets (NVIDIA SimReady)
+
+The sorting floor and the home use NVIDIA SimReady assets from [SimReady Central](https://huggingface.co/spaces/nvidia/simready-central).
+- **Sorting floor:** roller conveyors, parcels, pallets, racks, totes, crates, a monitor, an office chair and a waste bin.
+- **Home:** a fridge, kitchen cabinets, a kettle, a toaster, cups, a wall-mounted sink, a coffee table, a plant and a painting.
+
+They are CC-BY-4.0; see
 `Assets/Twin/Models/SimReady/ATTRIBUTION.md`. Unity cannot read OpenUSD, so `Tools/usd2unity.py` (`pip install usd-core pillow`)
 converts an asset into a gzip mesh, textures and `materials.json`.
 
@@ -155,7 +170,7 @@ evening → night → clock. Agents can set it with view action `time {hour}` or
 | `Assets/Twin/Scripts/Contract.cs` | Topics, envelopes, command parsing, dedup. Pure C#, unit-checked |
 | `Assets/Twin/Scripts/TwinBridge.cs` | MQTT client: subscribes to commands, publishes telemetry / state / acks |
 | `Assets/Twin/Scripts/TwinDevice.cs` | Base class for every device: `Actions`, `Reject`, `Run`, `Readings`, `State` |
-| `Assets/Twin/Scripts/Devices/*.cs` | Barrier, GeomagneticSensor, ParkingDisplay, LightSwitch, Curtain, ParticleDevice (AC / humidifier), TrafficIntersection, Conveyor, SoArm101, EnvSensor, TwinCamera |
+| `Assets/Twin/Scripts/Devices/*.cs` | Barrier, GeomagneticSensor, ParkingDisplay, LightSwitch, Curtain, ParticleDevice (AC / humidifier), TrafficIntersection, Conveyor, SoArm101, Agv, EnvSensor, TwinCamera |
 | `Assets/Twin/Scripts/StlMesh.cs` | STL loader and URDF → Unity frame conversion |
 | `Assets/Twin/Scripts/SimReadyMesh.cs`, `Editor/SimReadyImport.cs`, `Tools/usd2unity.py` | NVIDIA SimReady (OpenUSD) → Unity pipeline |
 | `Assets/Twin/Scripts/HomeStyle.cs` | Homely / neon home styles |
@@ -194,7 +209,8 @@ On quit each device's retained state is republished with `online: false`.
 | smart-traffic | `signal-intersection-01` | auto, ns_green, ew_green, all_red | ns_phase, ew_phase (0 red, 1 yellow, 2 green); state has north/south/east/west |
 | smart-traffic | `env-intersection-01` | — | temperature, humidity, illuminance |
 | smart-traffic | `camera-intersection-01` | capture | camera metadata topic |
-| smart-sorting | `conveyor-01` | start, stop, set_speed {speed 0–3 m/s} | speed (m/s), running (bool) |
+| smart-sorting | `conveyor-01`, `conveyor-return-01`, `conveyor-transfer-01` | start, stop, set_speed {speed 0–3 m/s} | speed (m/s), running (bool) |
+| smart-sorting | `agv-01` | start, stop, go_to {station: rack-north, aisle, dispatch, charger} | battery (%), speed (m/s); state has state, loaded, position |
 | smart-sorting | `robot-arm-01` | start, stop, emergency_stop, reset, home, set_joints, gripper, set_link_mode | joint angles (deg), gripper (%), running, cycles, link_mode |
 | smart-sorting | `env-workshop-01` | — | temperature, humidity, illuminance |
 | smart-sorting | `camera-sorting-01` | capture | camera metadata topic |
@@ -218,5 +234,5 @@ IDs are set in each component's **Device Id** field. If A's registry uses differ
 - **WebGL / embedding in Member D's web page.** WebGL has no raw TCP, so `TwinBridge` would need MQTT over WebSocket through a JavaScript plugin. Standalone build works today.
 - **Web app inside the 3D scene (spec 3.x.4).** Needs a web-view plugin, or D's page wrapping the twin instead. Not started.
 - **Command REST body.** `DeviceInspector` posts `{"action","parameters","requested_by"}` to `POST /api/v1/devices/{id}/commands`; confirm with Member A.
-- **1:1 models.** Props are stylised Kenney models; the robot arm is the real SO-101 CAD. Barrier, signals and conveyor are built from detailed primitives. Replace them with models of the real equipment and keep the device components.
+- **1:1 models.** Warehouse and kitchen props are NVIDIA SimReady models, other props are stylised Kenney models, and the robot arm is the real SO-101 CAD. The barrier, signals and AGV body are built from detailed primitives. Replace them with models of the real equipment and keep the device components.
 - **Gaussian splatting.** Needs a capture of the real site (phone video → Postshot / Luma / Polycam `.ply`) plus the MIT *UnityGaussianSplatting* package (D3D12/Vulkan). Devices would sit on top of the splat as they do now.

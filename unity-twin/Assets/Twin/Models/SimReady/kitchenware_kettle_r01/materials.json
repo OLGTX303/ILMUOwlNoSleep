@@ -1,0 +1,22 @@
+[
+ {
+  "name": "m_opaque__metal__kettle_r01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_kettle_chrome_r01_alb.jpg",
+  "ms": "Textures/t_kettle_chrome_r01_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__plastic__kettle_r01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_kettle_chrome_r01_alb.jpg",
+  "ms": "Textures/t_kettle_chrome_r01_orm_MS.png"
+ }
+]

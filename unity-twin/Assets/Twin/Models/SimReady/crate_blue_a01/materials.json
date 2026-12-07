@@ -1,0 +1,13 @@
+[
+ {
+  "name": "opaque__plastic__blue_a",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/T_Plastic_Blue_A_Albedo.jpg",
+  "normal": "Textures/T_Plastic_Blue_A_Normal.png",
+  "ms": "Textures/T_Plastic_Blue_A_ORM_MS.png"
+ }
+]

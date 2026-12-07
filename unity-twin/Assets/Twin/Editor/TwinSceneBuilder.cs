@@ -118,24 +118,42 @@ namespace Twin.EditorTools
             WallSeg(root, new Vector2(-5, 0), new Vector2(-2f, 0), H); WallSeg(root, new Vector2(-1.1f, 0), new Vector2(5, 0), H);
             Box("Sofa", root, new Vector3(-3, 0.4f, -3.5f), new Vector3(2.2f, 0.8f, 0.9f), Blue);
             Box("Bed", root, new Vector3(-3, 0.3f, 3.5f), new Vector3(1.8f, 0.6f, 2.2f), Wood);
-            for (int i = 0; i < 3; i++) Box("Counter", root, new Vector3(0.9f + i * 0.9f, 0.45f, -4.6f), new Vector3(0.9f, 0.9f, 0.6f), Grey);
-            Box("Stove", root, new Vector3(3.6f, 0.45f, -4.6f), new Vector3(0.9f, 0.9f, 0.6f), Dark);
-            Box("Sink", root, new Vector3(4.5f, 0.45f, 4.6f), new Vector3(0.6f, 0.9f, 0.5f), White);
+            // Kitchen run along the south wall: cabinets, sink, stove, fridge; worktop clutter; dining table in the middle.
+            // ponytail: cabinets sit 0.2 m off the wall so their fronts line up with the deeper Kenney sink/stove.
+            foreach (var x in new[] { 0.45f, 1.13f, 2.41f, 3.69f }) Box("BaseCabinet", root, new Vector3(x, 0.45f, -4.55f), new Vector3(0.68f, 0.9f, 0.39f), Grey, PrimitiveType.Cube, new Vector3(0, 180, 0));
+            Box("KitchenSink", root, new Vector3(1.77f, 0.45f, -4.65f), new Vector3(0.6f, 0.9f, 0.6f), Grey);
+            Box("Stove", root, new Vector3(3.05f, 0.45f, -4.65f), new Vector3(0.6f, 0.9f, 0.6f), Dark);
+            Box("Kettle", root, new Vector3(0.95f, 1.02f, -4.55f), new Vector3(0.15f, 0.24f, 0.21f), White);
+            foreach (var x in new[] { 1.25f, 1.35f }) Box("Cup", root, new Vector3(x, 0.94f, -4.45f), Vector3.one * 0.08f, White);
+            Box("Toaster", root, new Vector3(2.55f, 0.99f, -4.6f), new Vector3(0.31f, 0.18f, 0.15f), Grey);
+            Box("Blender", root, new Vector3(3.55f, 1.05f, -4.6f), new Vector3(0.15f, 0.3f, 0.15f), Grey);
+            Box("DiningTable", root, new Vector3(2.5f, 0.38f, -2.4f), new Vector3(1.4f, 0.76f, 0.85f), Wood);
+            foreach (var (x, z, yaw) in new[] { (2.1f, -1.8f, 180f), (2.9f, -1.8f, 180f), (2.1f, -3.0f, 0f), (2.9f, -3.0f, 0f) })
+                Box("Chair", root, new Vector3(x, 0.45f, z), new Vector3(0.45f, 0.9f, 0.45f), Wood, PrimitiveType.Cube, new Vector3(0, yaw, 0));
+            Box("Cup", root, new Vector3(2.2f, 0.8f, -2.3f), Vector3.one * 0.08f, White);
+            Box("TablePlant", root, new Vector3(2.6f, 0.86f, -2.4f), new Vector3(0.2f, 0.2f, 0.2f), new Color(.2f, .5f, .2f));
+            Box("Plant", root, new Vector3(4.55f, 0.34f, -0.45f), new Vector3(0.5f, 0.68f, 0.5f), new Color(.2f, .5f, .2f));
+            Box("Sink", root, new Vector3(4.5f, 0.62f, 4.62f), new Vector3(0.51f, 0.58f, 0.7f), White, PrimitiveType.Cube, new Vector3(0, 90, 0));
+            Box("BathroomCabinet", root, new Vector3(3.7f, 0.4f, 4.7f), new Vector3(0.7f, 0.8f, 0.45f), White);
+            Box("Painting", root, new Vector3(-4.93f, 0.95f, -2.6f), new Vector3(0.03f, 0.49f, 0.59f), Wood);
+            Box("TVCabinet", root, new Vector3(-3f, 0.25f, -0.33f), new Vector3(1.5f, 0.5f, 0.45f), Wood);
+            Box("LoungeChair", root, new Vector3(-1.1f, 0.4f, -3.3f), new Vector3(0.8f, 0.8f, 0.8f), Blue, PrimitiveType.Cube, new Vector3(0, -60, 0));
+            Box("RoundRug", root, new Vector3(-3f, 0.005f, 3.6f), new Vector3(2.4f, 0.01f, 2.4f), new Color(.5f, .45f, .4f));
             Box("CoffeeTable", root, new Vector3(-3f, 0.2f, -2.2f), new Vector3(1.2f, 0.4f, 0.6f), Wood);
             Box("Rug", root, new Vector3(-3f, 0.01f, -2.4f), new Vector3(2.6f, 0.02f, 1.8f), new Color(.6f, .3f, .3f));
             Box("Plant", root, new Vector3(-0.6f, 0.4f, -4.5f), new Vector3(0.5f, 0.8f, 0.5f), new Color(.2f, .5f, .2f));
-            Box("Fridge", root, new Vector3(4.5f, 0.9f, -4.4f), new Vector3(0.8f, 1.8f, 0.7f), White);
-            Box("TV", root, new Vector3(-3f, 0.8f, -0.4f), new Vector3(1.4f, 0.8f, 0.1f), Dark);
+            Box("Fridge", root, new Vector3(4.5f, 0.9f, -4.55f), new Vector3(0.75f, 1.8f, 0.92f), White, PrimitiveType.Cube, new Vector3(0, -90, 0));
+            Box("TV", root, new Vector3(-3f, 0.9f, -0.33f), new Vector3(1.4f, 0.8f, 0.1f), Dark);
             Box("Toilet", root, new Vector3(4.4f, 0.4f, 1f), new Vector3(0.45f, 0.8f, 0.7f), White);
             Box("Bathtub", root, new Vector3(3.5f, 0.3f, 3.5f), new Vector3(1.6f, 0.6f, 0.8f), White);
-            Box("Microwave", root, new Vector3(0.9f, 1.05f, -4.65f), new Vector3(0.5f, 0.3f, 0.35f), White);
-            Box("CoffeeMachine", root, new Vector3(1.8f, 1.05f, -4.7f), new Vector3(0.25f, 0.3f, 0.25f), Dark);
+            Box("Microwave", root, new Vector3(0.45f, 1.05f, -4.6f), new Vector3(0.5f, 0.3f, 0.35f), White);
+            Box("CoffeeMachine", root, new Vector3(2.2f, 1.05f, -4.62f), new Vector3(0.25f, 0.3f, 0.25f), Dark);
             Box("FloorLamp", root, new Vector3(-4.5f, 0.75f, -4.4f), new Vector3(0.4f, 1.5f, 0.4f), White);
             Box("SideTable", root, new Vector3(-4.3f, 0.25f, 2.2f), new Vector3(0.5f, 0.5f, 0.5f), Wood);
             Box("TableLamp", root, new Vector3(-4.3f, 0.65f, 2.2f), new Vector3(0.25f, 0.3f, 0.25f), White);
             Box("Washer", root, new Vector3(1.0f, 0.42f, 4.6f), new Vector3(0.6f, 0.85f, 0.6f), White);
             Box("Bookcase", root, new Vector3(-1.2f, 0.9f, 4.7f), new Vector3(1.2f, 1.8f, 0.4f), Wood);
-            Box("Trashcan", root, new Vector3(2.3f, 0.25f, -4.6f), new Vector3(0.3f, 0.5f, 0.3f), Grey);
+            Box("Trashcan", root, new Vector3(0.35f, 0.25f, -3.9f), new Vector3(0.3f, 0.5f, 0.3f), Grey);
 
             // Curtain on the living-room south window, anchored at the left edge so it shrinks sideways.
             var curtainGo = new GameObject("Curtain"); curtainGo.transform.SetParent(root); curtainGo.transform.position = new Vector3(-4.5f, 1.2f, -4.95f);
@@ -222,52 +240,136 @@ namespace Twin.EditorTools
         {
             var root = Begin("smart-sorting", "Sorting", new Vector3(8, 9, -9), new Vector3(0, 0.8f, 0));
             Box("Floor", root, new Vector3(0, -0.05f, 0), new Vector3(14, 0.1f, 14), new Color(.5f, .5f, .48f));
-            foreach (var x in new[] { -1.1f, 1.1f }) Box("SafetyLine", root, new Vector3(x, 0.002f, 0), new Vector3(0.1f, 0.004f, 9f), Yellow);
-            // Belt surface (the Conveyor device moves items along its local z) on an aluminium frame with legs and end drums.
-            var belt = Box("Conveyor", root, new Vector3(0, 0.77f, 0), new Vector3(0.9f, 0.06f, 8f), new Color(.09f, .09f, .1f));
-            belt.GetComponent<Renderer>().enabled = false; // device transform + click target; the visible belt is the SimReady module
+            foreach (var x in new[] { -0.65f, 2.35f }) Box("SafetyLine", root, new Vector3(x, 0.002f, -1.2f), new Vector3(0.1f, 0.004f, 9.6f), Yellow);
+            // Closed parcel loop: infeed belt A (+z) to the arm, return belt B (-z) back, transfer C (-x) onto A again.
+            // The hidden belt boxes are the Conveyor device transforms (items move along local z); SimReady modules are the visuals.
             var alu = new Color(.72f, .74f, .76f);
-            // ponytail: 6 x 1.4 m SimReady conveyor modules (scaled 0.7 so the belt top sits at ~0.8 m); retune if the model changes.
-            for (int i = 0; i < 6; i++) Box("ConveyorModule", root, new Vector3(0, 0.41f, -3.5f + i * 1.4f), new Vector3(0.8f, 0.82f, 1.4f), Dark);
+            var belt = Box("Conveyor", root, new Vector3(0, 0.77f, -1.4f), new Vector3(0.9f, 0.06f, 8.4f), Dark);
+            var ret = Box("ConveyorReturn", root, new Vector3(1.7f, 0.77f, -1.0f), new Vector3(0.9f, 0.06f, 8.8f), Dark, PrimitiveType.Cube, new Vector3(0, 180, 0));
+            var xfer = Box("ConveyorTransfer", root, new Vector3(0.85f, 0.77f, -5.4f), new Vector3(0.9f, 0.06f, 1.7f), Dark, PrimitiveType.Cube, new Vector3(0, -90, 0));
+            foreach (var bx in new[] { belt, ret, xfer }) bx.GetComponent<Renderer>().enabled = false;
+            // ponytail: 1.4 m SimReady conveyor modules (scaled 0.7 so the belt top sits at ~0.8 m); retune if the model changes.
+            for (int i = 0; i < 6; i++)
+            {
+                Box("ConveyorModule", root, new Vector3(0, 0.41f, -4.9f + i * 1.4f), new Vector3(0.8f, 0.82f, 1.4f), Dark);
+                Box("ConveyorModule", root, new Vector3(1.7f, 0.41f, 2.7f - i * 1.4f), new Vector3(0.8f, 0.82f, 1.4f), Dark);
+            }
+            Box("ConveyorModule", root, new Vector3(1.05f, 0.41f, -5.4f), new Vector3(1.3f, 0.82f, 0.8f), Dark);
             var items = new List<Transform>();
-            var colors = new[] { Color.red, Color.green, Blue, Yellow, Color.red };
+            var colors = new[] { Color.red, Color.green, Blue, Yellow, Color.red, Color.green, Blue, Yellow };
             for (int i = 0; i < colors.Length; i++)
             {
-                var at = new Vector3(0, 0.91f, -3.5f + i * 1.6f);
+                var at = i < 4 ? new Vector3(0, 0.91f, -4.6f + i * 1.8f) : new Vector3(1.7f, 0.91f, 2.0f - (i - 4) * 1.9f);
                 var parcel = ModelIn(FindModel("Parcel"), $"Item{i}", root, at, Vector3.one * 0.22f);
                 Box("Label", parcel.transform, at + new Vector3(0, 0.112f, 0), new Vector3(0.12f, 0.004f, 0.08f), colors[i]); // sort-colour shipping label
                 items.Add(parcel.transform);
             }
-            var conv = Device<Conveyor>(belt, "conveyor-01", "Sorting conveyor", "sorting line", "belt", "conveyor belt", "line");
-            conv.items = items.ToArray();
+            var conv = Device<Conveyor>(belt, "conveyor-01", "Infeed conveyor", "sorting line", "belt", "conveyor belt", "line", "infeed");
+            var convRet = Device<Conveyor>(ret, "conveyor-return-01", "Return conveyor", "sorting line", "return belt", "return conveyor");
+            var convX = Device<Conveyor>(xfer, "conveyor-transfer-01", "Transfer conveyor", "sorting line", "transfer belt", "transfer");
+            convRet.summary = "Return belt carrying parcels the arm put down back towards the infeed.";
+            convX.summary = "Short transfer belt moving parcels from the return belt onto the infeed belt.";
+            foreach (var c in new[] { conv, convRet, convX }) c.items = items.ToArray();
+            convRet.next = convX; convX.next = conv;
 
             Box("Pedestal", root, new Vector3(0.85f, 0.19f, 2.6f), new Vector3(0.45f, 0.38f, 0.45f), new Color(.25f, .27f, .3f), PrimitiveType.Cylinder);
             Box("MountPlate", root, new Vector3(0.85f, 0.39f, 2.6f), new Vector3(0.6f, 0.02f, 0.6f), alu);
             var so = SoArm(root, new Vector3(0.85f, 0.4f, 2.6f), 5f);
-            so.transform.rotation = Quaternion.Euler(0, -30, 0); // keeps belt pick (pan ~-73) and bin drop (~70) inside the +-110 pan limit
+            so.transform.rotation = Quaternion.Euler(0, -13, 0); // pick (infeed, -x) and place (return, +x) at pan ~-90 / ~+90, inside the +-110 limit
             so.conveyor = conv;
             so.pickPoint = Pivot("PickPoint", root, new Vector3(0, 0.91f, 2.6f));
-            so.placePoint = Pivot("PlacePoint", root, new Vector3(1.2f, 0.6f, 3.3f));
-            Box("Shelf", root, new Vector3(-5f, 0.98f, 4.6f), new Vector3(2.11f, 1.95f, 0.46f), Grey);
+            so.placePoint = Pivot("PlacePoint", root, new Vector3(1.7f, 0.91f, 2.6f));
+            Racks(root);
+            Carrier(root);
             var panelBox = Box("ControlPanel", root, new Vector3(-1.5f, 0.6f, -4.5f), new Vector3(0.8f, 1.2f, 0.5f), new Color(.85f, .85f, .82f));
             Box("HMI", panelBox.transform, new Vector3(-1.5f, 0.85f, -4.24f), new Vector3(0.45f, 0.3f, 0.02f), Dark);
             Box("EStop", panelBox.transform, new Vector3(-1.3f, 0.45f, -4.24f), new Vector3(0.1f, 0.03f, 0.1f), Color.red, PrimitiveType.Cylinder, Vector3.right * 90);
             Box("Start", panelBox.transform, new Vector3(-1.65f, 0.45f, -4.24f), new Vector3(0.07f, 0.03f, 0.07f), Color.green, PrimitiveType.Cylinder, Vector3.right * 90);
-            Box("Bin", root, new Vector3(1.2f, 0.3f, 3.3f), new Vector3(0.8f, 0.6f, 0.8f), Wood);
-            Box("Pallet", root, new Vector3(-5f, 0.07f, 2.6f), new Vector3(0.8f, 0.14f, 1.2f), Wood);
-            foreach (var z in new[] { 2.3f, 2.9f }) Box("Parcel", root, new Vector3(-5f, 0.44f, z), Vector3.one * 0.58f, Wood);
-            Box("Parcel", root, new Vector3(-5f, 1.02f, 2.6f), Vector3.one * 0.58f, Wood);
             Box("Desk", root, new Vector3(-3.5f, 0.4f, -4.5f), new Vector3(1.6f, 0.8f, 0.8f), Wood);
             Box("Monitor", root, new Vector3(-3.5f, 1.05f, -4.6f), new Vector3(0.6f, 0.5f, 0.2f), Dark);
             Box("Keyboard", root, new Vector3(-3.5f, 0.82f, -4.3f), new Vector3(0.45f, 0.03f, 0.15f), Dark);
             Box("Laptop", root, new Vector3(-2.9f, 0.9f, -4.4f), new Vector3(0.35f, 0.2f, 0.25f), Grey);
             Box("OfficeChair", root, new Vector3(-3.5f, 0.5f, -3.7f), new Vector3(0.6f, 1f, 0.6f), Dark);
             Box("Trashcan", root, new Vector3(-2.4f, 0.25f, -4.6f), new Vector3(0.3f, 0.5f, 0.3f), Grey);
-            Box("RackLong", root, new Vector3(-4.5f, 1.5f, -6.2f), new Vector3(4f, 3f, 1.08f), Grey);
 
             Device<EnvSensor>(Box("EnvSensor", root, new Vector3(-4.1f, 0.86f, -4.7f), new Vector3(0.12f, 0.12f, 0.06f), White), "env-workshop-01", "Workshop climate sensor", "workshop", "temperature sensor");
-            Cam(root, "camera-sorting-01", "Sorting line camera", "sorting line", new Vector3(0, 4, -4), new Vector3(0, 0.8f, 0));
+            Cam(root, "camera-sorting-01", "Sorting line camera", "sorting line", new Vector3(-1.2f, 4, -6.2f), new Vector3(0.8f, 0.8f, 0));
             End("Sorting");
+        }
+
+        // Pallet racking round the walls (SimReady long-span racks: decks at 0.47 m and 2.53 m), stocked with pallets and totes.
+        static void Racks(Transform root)
+        {
+            void Stock(Vector3 c, bool alongX)
+            {
+                Vector3 P(float along, float y, float across) => c + (alongX ? new Vector3(along, y, across) : new Vector3(across, y, along));
+                var pallet = alongX ? new Vector3(1.2f, 0.14f, 0.8f) : new Vector3(0.8f, 0.14f, 1.2f);
+                var tote = alongX ? new Vector3(0.6f, 0.4f, 0.43f) : new Vector3(0.43f, 0.4f, 0.6f);
+                foreach (var a in new[] { -1f, 1f })
+                {
+                    Box("Pallet", root, P(a, 0.07f, 0), pallet, Wood);
+                    Box("Parcel", root, P(a - 0.25f, 0.3f, 0), Vector3.one * 0.3f, Wood); // under the 0.47 m deck
+                    Box("Parcel", root, P(a + 0.25f, 0.28f, 0), Vector3.one * 0.26f, Wood);
+                    Box("Pallet", root, P(a, 0.55f, 0), pallet, Wood);
+                    Box("Tote", root, P(a - 0.3f, 0.82f, 0), tote, Grey);
+                    Box("Tote", root, P(a + 0.3f, 0.82f, 0), tote, Grey);
+                    Box("Parcel", root, P(a, 2.84f, 0), Vector3.one * 0.6f, Wood);
+                }
+                Box("Crate", root, P(0, 2.66f, 0), alongX ? new Vector3(0.61f, 0.25f, 0.41f) : new Vector3(0.41f, 0.25f, 0.61f), Blue);
+            }
+            foreach (var x in new[] { -4.5f, 0f, 4.5f })
+            {
+                Box("RackLong", root, new Vector3(x, 1.5f, 6.4f), new Vector3(4f, 3f, 1.08f), Grey);
+                Stock(new Vector3(x, 0, 6.4f), true);
+            }
+            Box("RackLong", root, new Vector3(-4.5f, 1.5f, -6.4f), new Vector3(4f, 3f, 1.08f), Grey);
+            Stock(new Vector3(-4.5f, 0, -6.4f), true);
+            Box("RackLong", root, new Vector3(6.4f, 1.5f, -2.5f), new Vector3(1.08f, 3f, 4f), Grey);
+            Stock(new Vector3(6.4f, 0, -2.5f), false);
+            Box("Shelf", root, new Vector3(6.6f, 0.98f, 3.0f), new Vector3(0.46f, 1.95f, 2.11f), Grey);
+            foreach (var y in new[] { 0.76f, 1.21f }) // light boxes on the small shelf
+                foreach (var z in new[] { 2.4f, 3.0f, 3.6f }) Box("Parcel", root, new Vector3(6.6f, y + 0.12f, z), Vector3.one * 0.24f, Wood);
+            // Pallet staging at the west wall.
+            Box("Pallet", root, new Vector3(-5f, 0.07f, 1.6f), new Vector3(0.8f, 0.14f, 1.2f), Wood);
+            foreach (var z in new[] { 1.3f, 1.9f }) Box("Parcel", root, new Vector3(-5f, 0.44f, z), Vector3.one * 0.58f, Wood);
+            Box("Parcel", root, new Vector3(-5f, 1.02f, 1.6f), Vector3.one * 0.58f, Wood);
+        }
+
+        // Smart carry car (AGV): rack -> aisle -> dispatch dock -> aisle loop, detouring to its charger when low.
+        static void Carrier(Transform root)
+        {
+            var yellow = new Color(.95f, .75f, .1f);
+            var charger = new Vector3(-6f, 0, 4.2f);
+            Box("ChargePad", root, charger + Vector3.up * 0.005f, new Vector3(1.0f, 0.01f, 1.2f), yellow);
+            Box("ChargePost", root, charger + new Vector3(-0.75f, 0.4f, 0), new Vector3(0.15f, 0.8f, 0.3f), Dark);
+            Glow("ChargeLed", root, charger + new Vector3(-0.67f, 0.65f, 0), new Vector3(0.02f, 0.06f, 0.2f), new Color(.2f, .5f, 1f), 3f);
+            var dock = new Vector3(5.2f, 0, -2.5f);
+            foreach (var dz in new[] { -0.75f, 0.75f }) Box("DockLine", root, dock + new Vector3(0, 0.004f, dz), new Vector3(1.2f, 0.008f, 0.06f), yellow);
+
+            Transform St(string n, Vector3 p, float yaw) { var t = Pivot("Station-" + n, root, p); t.rotation = Quaternion.Euler(0, yaw, 0); return t; }
+            var rack = new Agv.Station { name = "rack-north", at = St("rack-north", new Vector3(-4.5f, 0, 5.1f), 0), pick = true };
+            var aisle = new Agv.Station { name = "aisle", at = St("aisle", new Vector3(3.6f, 0, 4.5f), 180) };
+            var drop = new Agv.Station { name = "dispatch", at = St("dispatch", dock, 90), drop = true };
+            var chg = new Agv.Station { name = "charger", at = St("charger", charger, -90), charger = true };
+
+            var car = new GameObject("SmartCarryCar").transform;
+            car.SetParent(root, false);
+            car.position = aisle.at.position; car.rotation = Quaternion.Euler(0, 180, 0);
+            Vector3 L(float x, float y, float z) => car.TransformPoint(x, y, z);
+            var yaw = car.eulerAngles;
+            Box("AgvBody", car, L(0, 0.14f, 0), new Vector3(0.62f, 0.2f, 0.9f), new Color(.16f, .17f, .19f), PrimitiveType.Cube, yaw);
+            Box("AgvDeck", car, L(0, 0.25f, 0), new Vector3(0.58f, 0.02f, 0.86f), new Color(.75f, .76f, .78f), PrimitiveType.Cube, yaw);
+            foreach (var bz in new[] { 0.46f, -0.46f }) Box("AgvBumper", car, L(0, 0.1f, bz), new Vector3(0.6f, 0.08f, 0.04f), yellow, PrimitiveType.Cube, yaw);
+            foreach (var (x, z) in new[] { (-0.3f, 0.3f), (0.3f, 0.3f), (-0.3f, -0.3f), (0.3f, -0.3f) })
+                Box("Wheel", car, L(x, 0.06f, z), new Vector3(0.12f, 0.05f, 0.12f), Dark, PrimitiveType.Cylinder, yaw + new Vector3(0, 0, 90));
+            Box("Lidar", car, L(0, 0.3f, 0.36f), new Vector3(0.1f, 0.07f, 0.1f), Dark, PrimitiveType.Cylinder);
+            var led = Glow("AgvStatus", car, L(0, 0.2f, 0.452f), new Vector3(0.4f, 0.03f, 0.01f), new Color(1f, .75f, .2f), 3f);
+            led.transform.rotation = car.rotation;
+            var cargo = Box("Crate", car, L(0, 0.385f, -0.05f), new Vector3(0.41f, 0.25f, 0.61f), Blue, PrimitiveType.Cube, yaw);
+            var agv = Device<Agv>(car.gameObject, "agv-01", "Smart carry car", "warehouse floor", "AGV", "carry car", "robot cart", "smart cart");
+            agv.stations = new[] { rack, aisle, drop, aisle, chg };
+            agv.cargo = cargo;
+            agv.statusLight = led.GetComponent<Renderer>();
         }
 
         // ---------- helpers ----------
@@ -346,7 +448,12 @@ namespace Twin.EditorTools
         static GameObject Box(string name, Transform parent, Vector3 worldPos, Vector3 scale, Color c, PrimitiveType type = PrimitiveType.Cube, Vector3 euler = default)
         {
             var model = FindModel(name);
-            if (model != null) return ModelIn(model, name, parent, worldPos, scale);
+            if (model != null)
+            {
+                var m = ModelIn(model, name, parent, worldPos, scale); // scale = slot in the model's frame; euler turns it (e.g. to face a room)
+                m.transform.rotation = Quaternion.Euler(euler);
+                return m;
+            }
             var go = GameObject.CreatePrimitive(type);
             go.name = name;
             go.transform.SetParent(parent, false);
@@ -382,6 +489,10 @@ namespace Twin.EditorTools
             ["Trashcan"] = "furniture-kit/trashcan", ["RackClosed"] = "furniture-kit/bookcaseClosedWide", ["Bookcase"] = "furniture-kit/bookcaseClosedWide",
             ["Microwave"] = "furniture-kit/kitchenMicrowave", ["CoffeeMachine"] = "furniture-kit/kitchenCoffeeMachine", ["Washer"] = "furniture-kit/washer",
             ["FloorLamp"] = "furniture-kit/lampRoundFloor", ["TableLamp"] = "furniture-kit/lampSquareTable", ["SideTable"] = "furniture-kit/sideTable",
+            ["KitchenSink"] = "furniture-kit/kitchenSink", ["Blender"] = "furniture-kit/kitchenBlender",
+            ["DiningTable"] = "furniture-kit/table", ["Chair"] = "furniture-kit/chair", ["TablePlant"] = "furniture-kit/plantSmall1",
+            ["BathroomCabinet"] = "furniture-kit/bathroomCabinet", ["TVCabinet"] = "furniture-kit/cabinetTelevision",
+            ["LoungeChair"] = "furniture-kit/loungeChair", ["RoundRug"] = "furniture-kit/rugRound",
             ["Shelf"] = "furniture-kit/bookcaseOpen", ["Bin"] = "furniture-kit/cardboardBoxOpen", ["Parcel"] = "furniture-kit/cardboardBoxClosed",
         };
 
@@ -392,6 +503,9 @@ namespace Twin.EditorTools
             ["Parcel"] = "box_cardboard_b02", ["ConveyorModule"] = "conveyor_belt_a05", ["Pallet"] = "pallet_block_a07",
             ["Shelf"] = "rack_f04", ["RackLong"] = "rack_long_empty_a01", ["OfficeChair"] = "chair_office_amf_black_a01",
             ["Trashcan"] = "bin_waste_a04",
+            ["Fridge"] = "appliance_refrigerator_twoDoor_a01", ["BaseCabinet"] = "fixture_cabinet_single_a01", ["Sink"] = "sanitary_sink_wallMounted_a01",
+            ["CoffeeTable"] = "furniture_table_coffee_low_a01", ["Plant"] = "decor_plant_dried_vase_a01", ["Painting"] = "decor_painting_a01",
+            ["Kettle"] = "kitchenware_kettle_r01", ["Toaster"] = "appliance_toaster_a01", ["Cup"] = "kitchenware_cup_d01", ["Tote"] = "container_gray_c04", ["Crate"] = "crate_blue_a01", ["Monitor"] = "computer_monitor_office_a01",
         };
 
         static GameObject FindModel(string name)

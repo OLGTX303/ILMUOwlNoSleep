@@ -1,0 +1,12 @@
+[
+ {
+  "name": "m_opaque__ceramic__cup_d01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_cup_white_d01_alb.jpg",
+  "ms": "Textures/t_cup_white_d01_orm_MS.png"
+ }
+]

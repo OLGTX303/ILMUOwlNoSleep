@@ -51,7 +51,7 @@ namespace Twin.Devices
         Coroutine loop;
 
         public override string[] Actions => new[] { "start", "stop", "emergency_stop", "reset", "home", "set_joints", "gripper", "set_link_mode" };
-        public override string Summary => "Scaled-up SO-ARM101 6-axis robot arm (5 DOF + gripper) picking items off the conveyor into the bin. Can drive or mirror a real SO-ARM101.";
+        public override string Summary => "Scaled-up SO-ARM101 6-axis robot arm (5 DOF + gripper) moving parcels from the infeed conveyor onto the return belt. Can drive or mirror a real SO-ARM101.";
 
         public override (string what, JObject parameters) Describe(string action)
         {
@@ -204,11 +204,12 @@ namespace Twin.Devices
                 Transform item = null;
                 for (float t = 0; t < 10f && item == null; t += Time.deltaTime)
                 {
-                    item = conveyor != null ? conveyor.items.FirstOrDefault(it => it != null && !conveyor.held.Contains(it) && Vector3.Distance(it.position, pickPoint.position) < 0.3f) : null;
+                    item = conveyor != null ? conveyor.items.Where(it => it != null && !Conveyor.Held.Contains(it) && Vector3.Distance(it.position, pickPoint.position) < 0.3f)
+                        .OrderBy(it => Vector3.Distance(it.position, pickPoint.position)).FirstOrDefault() : null;
                     if (item == null) yield return null;
                 }
                 if (item == null) continue;
-                conveyor.held.Add(item);
+                Conveyor.Held.Add(item);
                 float beltY = item.position.y;
                 // Straddle the parcel with open jaws, close until they touch it, then it rides between the fingers.
                 yield return MoveTo(item.position + up, gripOpen);
@@ -217,32 +218,19 @@ namespace Twin.Devices
                 held = item; item.SetParent(tip, true);
                 yield return MoveTo(pickPoint.position + up, gripOnItem);
                 yield return MoveTo(placePoint.position + up, gripOnItem);
-                yield return MoveTo(placePoint.position + Vector3.up * 0.15f, gripOnItem);
-                yield return MoveTo(placePoint.position + Vector3.up * 0.15f, gripOpen);
+                // Set it down on the return belt, which carries it back round to the infeed.
+                yield return MoveTo(placePoint.position + Vector3.up * 0.01f, gripOnItem);
+                yield return MoveTo(placePoint.position + Vector3.up * 0.01f, gripOpen);
                 item.SetParent(conveyor.transform.parent, true);
+                item.position = new Vector3(item.position.x, beltY, item.position.z);
+                item.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(item.forward, Vector3.up).normalized);
                 held = null;
+                Conveyor.Owner.Remove(item); // the belt under it (the return belt) adopts it
+                Conveyor.Held.Remove(item);
                 cycles++;
                 StateChanged();
-                StartCoroutine(BackToBelt(item, beltY));
                 yield return MoveTo(placePoint.position + up, gripOpen);
             }
-        }
-
-        // ponytail: items recycle to the start of the belt so the demo runs forever.
-        IEnumerator BackToBelt(Transform item, float y)
-        {
-            // Released parcel falls into the bin (ponytail: scripted fall, no rigidbodies; floor = placePoint - 0.45 m).
-            float floor = placePoint.position.y - 0.45f, v = 0;
-            for (float t = 0; t < 1.5f; t += Time.deltaTime)
-            {
-                v += 9.81f * Time.deltaTime;
-                var p = item.position; p.y = Mathf.Max(floor, p.y - v * Time.deltaTime); item.position = p;
-                yield return null;
-            }
-            var start = conveyor.transform.TransformPoint(0, 0, -0.48f);
-            item.position = new Vector3(start.x, y, start.z);
-            item.rotation = conveyor.transform.rotation;
-            conveyor.held.Remove(item);
         }
 
         // ---- real robot link ----

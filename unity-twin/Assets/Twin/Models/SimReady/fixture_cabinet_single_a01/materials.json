@@ -1,0 +1,42 @@
+[
+ {
+  "name": "m_opaque__wood__solid_dark_a01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_wood_solid_dark_a01_tile_alb.jpg",
+  "ms": "Textures/t_wood_solid_dark_a01_tile_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__metal__chrome_a01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_metal_chrome_a01_tile_alb.jpg",
+  "ms": "Textures/t_metal_chrome_a01_tile_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__stone__whitemarquina_f01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_white_marble_a01_alb.jpg",
+  "ms": "Textures/t_white_marble_a01_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__metal__aluminiumBrushed_e01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_metal_aluminiumBrushed_e01_tile_alb.jpg",
+  "ms": "Textures/t_metal_aluminiumBrushed_e01_tile_orm_MS.png"
+ }
+]

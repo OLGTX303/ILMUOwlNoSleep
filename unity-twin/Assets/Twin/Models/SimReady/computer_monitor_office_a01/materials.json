@@ -1,0 +1,64 @@
+[
+ {
+  "name": "opaque__plastic__glossy_black_a",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/T_Plastic_Glossy_Black_A_Albedo.jpg",
+  "normal": "Textures/T_Plastic_Glossy_Black_A_Normal.png",
+  "ms": "Textures/T_Plastic_Glossy_Black_A_ORM_MS.png"
+ },
+ {
+  "name": "opaque__plastic__black_a",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/T_Plastic_Black_A_Albedo.jpg",
+  "normal": "Textures/T_Plastic_Black_A_Normal.png",
+  "ms": "Textures/T_Plastic_Black_A_ORM_MS.png"
+ },
+ {
+  "name": "opaque__plastic__unique_decal_a",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_officemonitor_a01_decal_albedo.jpg"
+ },
+ {
+  "name": "opaque__metal__glossy_a",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/T_Metal_Glossy_A_Albedo.jpg",
+  "normal": "Textures/T_Metal_Glossy_A_Normal.png",
+  "ms": "Textures/T_Metal_Glossy_A_ORM_MS.png"
+ },
+ {
+  "name": "opaque__plastic__blue_a",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/T_Plastic_Blue_A_Albedo.jpg",
+  "normal": "Textures/T_Plastic_Blue_A_Normal.png",
+  "ms": "Textures/T_Plastic_Blue_A_ORM_MS.png"
+ },
+ {
+  "name": "opaque__plastic__unique_decal_screen_a",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_officemonitor_a01_screen_emissive_albedo.jpg"
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "name": "m_opaque__metal__brushedAniso_clean_a01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_metal_brushedAniso_clean_a01_tile_alb.jpg",
+  "ms": "Textures/t_metal_brushedAniso_clean_a01_tile_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__wood__tintedMidGloss_a01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_wood_tintedMidGloss_a01_tile_alb.jpg",
+  "ms": "Textures/t_wood_tintedMidGloss_a01_tile_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__rubber__new_black_a01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_rubber_new_a01_tile_alb.jpg",
+  "ms": "Textures/t_rubber_new_a01_tile_orm_MS.png"
+ }
+]

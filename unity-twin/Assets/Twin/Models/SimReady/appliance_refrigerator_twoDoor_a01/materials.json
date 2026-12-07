@@ -1,0 +1,69 @@
+[
+ {
+  "name": "m_trans__glass__clean_a01",
+  "color": [
+   0.018567251041531563,
+   0.018773330375552177,
+   0.02379443123936653
+  ]
+ },
+ {
+  "name": "m_opaque__metal__steelStainless_a01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_metal_steelStainless_a01_tile_alb.jpg",
+  "ms": "Textures/t_metal_steelStainless_a01_tile_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__plastic__blue_a01",
+  "color": [
+   0.44224879145622253,
+   0.6350998878479004,
+   0.8740220069885254
+  ],
+  "ms": "Textures/t_plastic_blue_a01_tile_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__plastic__black_a01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_plastic_black_a01_tile_alb.jpg",
+  "ms": "Textures/t_plastic_black_a01_tile_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__metal__aluminiumBrushed_d01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_metal_aluminiumBrushed_d01_tile_alb.jpg",
+  "ms": "Textures/t_metal_aluminiumBrushed_d01_tile_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__metal__chrome_a01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_metal_chrome_a01_tile_alb.jpg",
+  "ms": "Textures/t_metal_chrome_a01_tile_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__rubber__smooth_black_a01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_rubber_smooth_black_a01_tile_alb.jpg",
+  "ms": "Textures/t_rubber_smooth_black_a01_tile_orm_MS.png"
+ }
+]

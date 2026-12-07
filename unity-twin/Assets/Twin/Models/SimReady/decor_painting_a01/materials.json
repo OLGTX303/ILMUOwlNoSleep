@@ -1,0 +1,30 @@
+[
+ {
+  "name": "m_opaque__metal__black_a01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_miscPainting_a01_alb.jpg",
+  "ms": "Textures/t_miscPainting_a01_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__wood__black_a01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_miscPainting_a01_alb.jpg",
+  "ms": "Textures/t_miscPainting_a01_orm_MS.png"
+ },
+ {
+  "name": "m_trans__glass__glossy_a01",
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ }
+]

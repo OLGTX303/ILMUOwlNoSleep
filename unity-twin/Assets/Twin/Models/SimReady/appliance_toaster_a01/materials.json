@@ -1,0 +1,22 @@
+[
+ {
+  "name": "m_opaque__metal__toaster_v01_01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_gen_appliance_toaster_v01_01_a.jpg",
+  "ms": "Textures/t_gen_appliance_toaster_v01_01_orm_MS.png"
+ },
+ {
+  "name": "m_opaque__plastic__toaster_v01_01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "albedo": "Textures/t_gen_appliance_toaster_v01_01_a.jpg",
+  "ms": "Textures/t_gen_appliance_toaster_v01_01_orm_MS.png"
+ }
+]
