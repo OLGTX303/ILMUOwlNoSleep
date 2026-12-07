@@ -64,7 +64,8 @@ namespace Twin.EditorTools
                     Box("BayLine", root, new Vector3(-6f + col * 3f, 0.03f, 2 + row * 7f), new Vector3(0.14f, 0.01f, 5.2f), White);
 
             // Props: replaced by Assets/Twin/Models/Car.fbx, Tree.fbx etc. when present.
-            Box("Car", root, new Vector3(-2f, 0.91f, -12.8f), new Vector3(2.05f, 1.82f, 5.2f), Blue); // Models/Car.fbx: Mercedes-Benz GLS 580
+            Box("Car", root, new Vector3(-4.5f, 0.91f, 2f), new Vector3(2.05f, 1.82f, 5.2f), Blue, PrimitiveType.Cube, new Vector3(0, 180, 0)); // Models/Car.fbx (GLS 580), nose-in in bay 1
+            Box("Bus", root, new Vector3(9.8f, 1.75f, 6f), new Vector3(2.77f, 3.5f, 11.24f), Yellow); // UrbanVerse SimReady bus in the east lane
             Box("Taxi", root, new Vector3(9f, 0.75f, -4f), new Vector3(1.9f, 1.5f, 4.2f), Color.red);
             for (int i = 0; i < 4; i++) Box("Tree", root, new Vector3(13f, 2f, -12f + i * 7f), new Vector3(2f, 4f, 2f), new Color(.2f, .5f, .2f));
             for (int i = 0; i < 3; i++) Box("Cone", root, new Vector3(1f + i * 0.8f, 0.35f, -10.6f), new Vector3(0.4f, 0.7f, 0.4f), new Color(1f, .5f, 0));
@@ -143,7 +144,7 @@ namespace Twin.EditorTools
             Box("Rug", root, new Vector3(-3f, 0.01f, -2.4f), new Vector3(2.6f, 0.02f, 1.8f), new Color(.6f, .3f, .3f));
             Box("Plant", root, new Vector3(-0.6f, 0.4f, -4.5f), new Vector3(0.5f, 0.8f, 0.5f), new Color(.2f, .5f, .2f));
             Box("Fridge", root, new Vector3(4.5f, 0.9f, -4.55f), new Vector3(0.75f, 1.8f, 0.92f), White, PrimitiveType.Cube, new Vector3(0, -90, 0));
-            Box("TV", root, new Vector3(-3f, 0.9f, -0.33f), new Vector3(1.4f, 0.8f, 0.1f), Dark);
+            Box("TV", root, new Vector3(-3f, 0.99f, -0.3f), new Vector3(0.04f, 0.98f, 1.71f), Dark, PrimitiveType.Cube, new Vector3(0, 90, 0)); // LG OLED77G6, model faces +x
             Box("Toilet", root, new Vector3(4.4f, 0.4f, 1f), new Vector3(0.45f, 0.8f, 0.7f), White);
             Box("Bathtub", root, new Vector3(3.5f, 0.3f, 3.5f), new Vector3(1.6f, 0.6f, 0.8f), White);
             Box("Microwave", root, new Vector3(0.45f, 1.05f, -4.6f), new Vector3(0.5f, 0.3f, 0.35f), White);
@@ -205,6 +206,7 @@ namespace Twin.EditorTools
                 }
             }
             Box("SUV", root, new Vector3(20f, 0.75f, -2.5f), new Vector3(4.2f, 1.5f, 1.9f), Grey);
+            Box("Bus", root, new Vector3(14f, 1.75f, 2.1f), new Vector3(11.24f, 3.5f, 2.77f), Yellow, PrimitiveType.Cube, new Vector3(0, 180, 0)); // westbound, waiting at the east approach
             Box("Police", root, new Vector3(-22f, 0.75f, 2.5f), new Vector3(4.2f, 1.5f, 1.9f), Grey);
 
             var go = new GameObject("Intersection"); go.transform.SetParent(root);
@@ -503,7 +505,7 @@ namespace Twin.EditorTools
             ["Parcel"] = "box_cardboard_b02", ["ConveyorModule"] = "conveyor_belt_a05", ["Pallet"] = "pallet_block_a07",
             ["Shelf"] = "rack_f04", ["RackLong"] = "rack_long_empty_a01", ["OfficeChair"] = "chair_office_amf_black_a01",
             ["Trashcan"] = "bin_waste_a04",
-            ["Fridge"] = "appliance_refrigerator_twoDoor_a01", ["Sofa"] = "furniture_couch_a01", ["BaseCabinet"] = "fixture_cabinet_single_a01", ["Sink"] = "sanitary_sink_wallMounted_a01",
+            ["Fridge"] = "appliance_refrigerator_twoDoor_a01", ["Sofa"] = "furniture_couch_a01", ["TV"] = "tv_oled77g6wua", ["Bus"] = "urbanverse_bus_1533810c", ["BaseCabinet"] = "fixture_cabinet_single_a01", ["Sink"] = "sanitary_sink_wallMounted_a01",
             ["CoffeeTable"] = "furniture_table_coffee_low_a01", ["Plant"] = "decor_plant_dried_vase_a01", ["Painting"] = "decor_painting_a01",
             ["Kettle"] = "kitchenware_kettle_r01", ["Toaster"] = "appliance_toaster_a01", ["Cup"] = "kitchenware_cup_d01", ["Tote"] = "container_gray_c04", ["Crate"] = "crate_blue_a01", ["Monitor"] = "computer_monitor_office_a01",
         };
@@ -515,6 +517,7 @@ namespace Twin.EditorTools
                 var m = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Twin/Models/{name}.{ext}");
                 if (m != null) return m;
             }
+            if (name == "EgoCar") return FindModel("Car"); // the self-driving car is the same GLS 580 when Models/Car.fbx exists
             if (SimReady.TryGetValue(name, out var sr) && SimReadyImport.Prefab(sr) is GameObject srp) return srp;
             return Kenney.TryGetValue(name, out var k) ? AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Twin/Models/Kenney/{k}.fbx") : null;
         }
@@ -696,14 +699,13 @@ namespace Twin.EditorTools
         static EgoDrive Ego(Transform root, string destination, int limitMph, float speed, Vector3[] path)
         {
             var dir = (path[1] - path[0]).normalized;
-            var car = Box("EgoCar", root, path[0] + Vector3.up * 0.75f, new Vector3(1.9f, 1.5f, 4.4f), Dark);
+            var car = Box("EgoCar", root, path[0] + Vector3.up * 0.91f, new Vector3(2.05f, 1.82f, 5.2f), Dark);
             // Lights sit on the model's own bounds (measured before turning the car), not on the greybox slot.
             var b = Bounds(car); var c0 = car.transform.position;
-            float front = b.max.z - c0.z, rear = b.min.z - c0.z, w = b.size.x * 0.8f, lamp = b.min.y - c0.y + b.size.y * 0.42f;
+            float front = b.max.z - c0.z, rear = b.min.z - c0.z, lamp = b.min.y - c0.y + b.size.y * 0.42f;
             car.transform.rotation = Quaternion.LookRotation(dir);
             Vector3 P(float x, float y, float z) => car.transform.TransformPoint(new Vector3(x, y, z));
-            Glow("Lightbar", car.transform, P(0, lamp, front + 0.01f), new Vector3(w, 0.05f, 0.04f), new Color(.2f, .55f, 1f), 8f).transform.rotation = car.transform.rotation;
-            Glow("Taillight", car.transform, P(0, lamp, rear - 0.01f), new Vector3(w, 0.07f, 0.04f), new Color(1f, .1f, .08f), 6f).transform.rotation = car.transform.rotation;
+            // ponytail: no glow strips any more, the GLS 580 model has its own lamps; add them back for a greybox car.
 
             var head = NightRig(car.transform, P(0, lamp, front + 0.1f));
             head.transform.rotation = Quaternion.LookRotation(dir + Vector3.down * 0.12f);

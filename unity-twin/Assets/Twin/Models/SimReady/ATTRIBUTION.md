@@ -34,3 +34,10 @@ each folder keeps its `LICENSE.txt`.
 | furniture_table_coffee_low_a01 | living-room coffee table |
 | decor_plant_dried_vase_a01 | plants |
 | decor_painting_a01 | living-room painting |
+
+## Other SimReady datasets (also CC-BY-4.0, same conversion)
+
+| Folder | Source | Used as |
+|---|---|---|
+| urbanverse_bus_1533810c | [UCLA-VAIL/UrbanVerse-SimReady-Validated](https://huggingface.co/datasets/UCLA-VAIL/UrbanVerse-SimReady-Validated), revision 26a8a585e3b2a48e690d736a7ae3b11eafdab695 | coach bus (parking, traffic) |
+| tv_oled77g6wua | [LGElectronics/simready-assets](https://huggingface.co/datasets/LGElectronics/simready-assets), revision 528532c52b7adc2fef1cf7626bad7953791153a1, © LG Electronics | living-room TV |

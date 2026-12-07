@@ -44,6 +44,8 @@ def textures_of(mat):
                 out.setdefault("normal", path)
             elif "orm" in low or "roughness" in name or "metallic" in name:
                 out.setdefault("orm", path)
+            elif sh.GetInput("sourceColorSpace") and sh.GetInput("sourceColorSpace").Get() == "sRGB":
+                out.setdefault("albedo", path)  # unnamed colour texture (e.g. textures/Image_0.jpg)
     return out
 
 
