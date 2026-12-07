@@ -138,11 +138,24 @@ namespace Twin.EditorTools
             }
             const float H = 1.4f;
             // Outer walls; gaps are doorways (and the living-room window, which keeps a low sill).
-            WallSeg(root, new Vector2(-5, -5), new Vector2(-4.5f, -5), H);
-            WallSeg(root, new Vector2(-4.5f, -5), new Vector2(-1.5f, -5), 0.45f);           // window sill under the curtain
-            WallSeg(root, new Vector2(-1.5f, -5), new Vector2(5, -5), H);
-            WallSeg(root, new Vector2(-5, 5), new Vector2(5, 5), H);
-            WallSeg(root, new Vector2(-5, -5), new Vector2(-5, 5), H);
+            WallSeg(root, new Vector2(-5, -5), new Vector2(0, -5), 0.3f);                    // living room: low sill under the big window
+            WallSeg(root, new Vector2(0, -5), new Vector2(0.8f, -5), H);
+            WallSeg(root, new Vector2(0.8f, -5), new Vector2(2f, -5), 1.15f);                // kitchen window sill, above the counter
+            WallSeg(root, new Vector2(2f, -5), new Vector2(5, -5), H);
+            WallSeg(root, new Vector2(-5, 5), new Vector2(3.6f, 5), H);
+            WallSeg(root, new Vector2(3.6f, 5), new Vector2(4.6f, 5), 1.3f);                 // high bathroom window
+            WallSeg(root, new Vector2(4.6f, 5), new Vector2(5, 5), H);
+            WallSeg(root, new Vector2(-5, -5), new Vector2(-5, 2.1f), H);
+            WallSeg(root, new Vector2(-5, 2.1f), new Vector2(-5, 3.3f), 0.8f);              // bedroom window beside the bed
+            WallSeg(root, new Vector2(-5, 3.3f), new Vector2(-5, 5), H);
+            // Models/Window.prefab (painted timber casement): real size like the doors, so frames rise above the cut-away walls.
+            // (centre on the wall line, width, sill height, yaw: 0 = wall along x, 90 = wall along z)
+            foreach (var (cx, cz, w, sill, yaw) in new[] { (-4.05f, -5.03f, 1.6f, 0.3f, 0f), (-2.45f, -5.03f, 1.6f, 0.3f, 0f), (-0.85f, -5.03f, 1.6f, 0.3f, 0f), (1.4f, -5f, 1.2f, 1.15f, 0f),
+                                                             (4.1f, 5f, 1.0f, 1.3f, 0f), (-5f, 2.7f, 1.2f, 0.8f, 90f) })
+            {
+                float h = w * 2.271f / 2.373f;
+                Box("Window", root, new Vector3(cx, sill + h / 2, cz), new Vector3(w, h, w * 0.231f / 2.373f), White, PrimitiveType.Cube, new Vector3(0, yaw, 0));
+            }
             WallSeg(root, new Vector2(5, -5), new Vector2(5, -2.65f), H);                   // front door z -2.65..-1.65
             WallSeg(root, new Vector2(5, -1.65f), new Vector2(5, 5), H);
             // Inner walls with doors: living-kitchen, bedroom-bathroom, living-bedroom.
@@ -198,10 +211,13 @@ namespace Twin.EditorTools
             Box("Trashcan", root, new Vector3(0.35f, 0.25f, -3.9f), new Vector3(0.3f, 0.5f, 0.3f), Grey);
 
             // Curtain on the living-room south window, anchored at the left edge so it shrinks sideways.
-            var curtainGo = new GameObject("Curtain"); curtainGo.transform.SetParent(root); curtainGo.transform.position = new Vector3(-4.5f, 1.2f, -4.95f);
+            // Linen curtain on a rail across the big living-room window, anchored at the west end; starts open (bunched at the end).
+            Box("CurtainRail", root, new Vector3(-2.45f, 1.9f, -4.86f), new Vector3(0.04f, 4.9f, 0.04f), Dark, PrimitiveType.Cylinder, new Vector3(0, 0, 90));
+            var curtainGo = new GameObject("Curtain"); curtainGo.transform.SetParent(root); curtainGo.transform.position = new Vector3(-4.85f, 1.07f, -4.86f);
             var panel = new GameObject("PanelPivot").transform; panel.SetParent(curtainGo.transform); panel.localPosition = Vector3.zero;
-            Box("Cloth", panel, new Vector3(-3f, 1.2f, -4.95f), new Vector3(3, 1.6f, 0.05f), new Color(.7f, .2f, .3f));
-            Device<Curtain>(curtainGo, "curtain-living-01", "Living room curtain", "living room", "blinds", "drapes", "window curtain").panel = panel;
+            Box("Cloth", panel, new Vector3(-2.45f, 1.07f, -4.86f), new Vector3(4.8f, 1.6f, 0.03f), new Color(.93f, .9f, .83f));
+            var curtain = Device<Curtain>(curtainGo, "curtain-living-01", "Living room curtain", "living room", "blinds", "drapes", "window curtain");
+            curtain.panel = panel; curtain.position = 100f; panel.localScale = new Vector3(0.1f, 1f, 1f); // same as Curtain.Update at 100 % open
 
             var ac = Box("AirConditioner", root, new Vector3(-0.2f, 1.15f, -3f), new Vector3(0.25f, 0.3f, 1f), White);
             Device<ParticleDevice>(ac, "ac-living-01", "Living room air conditioner", "living room", "AC", "aircon", "air conditioning", "cooler").effect = Particles(ac.transform, new Color(.7f, .9f, 1f), Vector3.left);

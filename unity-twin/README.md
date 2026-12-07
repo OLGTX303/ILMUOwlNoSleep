@@ -157,6 +157,7 @@ and a Tesla Roadster (`Models/Roadster.prefab`, textures cut to 512 px). The tra
 (bolts and the second head removed). The Roadster and traffic-light packs were supplied by the team; their licences are not recorded.
 The `.glb`/`.gltf` cars load through Unity's glTFast package (`com.unity.cloud.gltfast`).
 The home's front door (`Models/EntranceDoor.prefab`) is *Entrance Door* by Likhandristov Sergei (CC-BY-4.0, `Models/EntranceDoor/LICENSE.txt`).
+The home's windows (`Models/Window.prefab`, from `Models/Window/Window.fbx`, closed variant, textures cut to 1024 px) are a painted timber window pack supplied by the team; its licence is not recorded.
 The bed (`Models/Bed.prefab`, from `Models/Bed/Bed_01.obj`), the grass (`Models/GrassPatch.prefab` and `Models/Grass/GrassGround.jpg`, baked from a realtime-grass pack)
 and the asphalt (`Models/Road/Asphalt.jpg`, cut from a road texture pack) were supplied by the team; their licences are not recorded.
 The trees in Parking and Traffic (`Models/Tree.prefab`, `Models/SmallTree.prefab`, from `Models/Trees/LowPolyTrees.fbx`) are a low-poly tree pack supplied by the team; its licence is not recorded.
