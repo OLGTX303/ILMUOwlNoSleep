@@ -66,6 +66,17 @@ namespace Twin
             }
             Debug.Log($"[Twin] {devices.Count} devices in {scenarioId}");
 
+            // Local override, never committed (UserSettings/ is gitignored): one line "host" or "host:port",
+            // e.g. the deployed server's broker so the live twin is visible at ilmu.olgtx.com.
+            var overrideFile = System.IO.Path.Combine(Application.dataPath, "..", "UserSettings", "TwinBroker.txt");
+            if (System.IO.File.Exists(overrideFile))
+            {
+                var hp = System.IO.File.ReadAllText(overrideFile).Trim().Split(':');
+                if (hp[0].Length > 0) host = hp[0];
+                if (hp.Length > 1 && int.TryParse(hp[1], out var p)) port = p;
+                Debug.Log($"[Twin] broker {host}:{port} (UserSettings/TwinBroker.txt)");
+            }
+
             client = new MqttFactory().CreateMqttClient();
             var b = new MqttClientOptionsBuilder()
                 .WithTcpServer(host, port)
