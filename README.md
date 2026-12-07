@@ -49,6 +49,16 @@ Build automation logic by adding and connecting sensor, AI inference, condition,
 
 *Visual workflow configuration with editable nodes, parameters and conditional branches.*
 
+### AI Vision & Inference
+
+Run rule-based simulated detection on live Unity virtual-camera frames. The AI engine processes scene object metadata and returns bounding boxes and simulated confidence scores, which are overlaid on the camera view. Users can select vehicle, pedestrian or traffic sign detection, adjust confidence thresholds and repeat inference automatically. This demonstrates the perception-to-visualization workflow without claiming trained image-model accuracy.
+
+<img src="docs/screenshots/04-ai-vision-live-camera.gif" alt="Live Unity traffic camera with simulated vehicle detection, moving bounding boxes and confidence scores" width="100%" />
+
+*Live Smart Traffic camera frames with vehicle detection overlays and automatic inference.*
+
+[Explore AI Vision & Inference](https://ilmu.olgtx.com/inference)
+
 ### Network Topology & Device Exploration
 
 Explore virtual device networks across six wireless protocol profiles. Inspect node addresses and simulated packet metrics, then navigate directly to device details to generate sensor readings or configure supported actuators.
@@ -56,12 +66,6 @@ Explore virtual device networks across six wireless protocol profiles. Inspect n
 <img src="docs/screenshots/03-network-device-exploration.gif" alt="Inspecting the virtual network topology, opening an air quality sensor and generating a reading" width="100%" />
 
 *From an interactive network map to individual device monitoring and telemetry generation.*
-
-### AI Vision & Inference
-
-Run rule-based simulated vehicle, pedestrian and traffic sign detection using virtual camera object metadata. Inspect bounding boxes, confidence scores and adjustable thresholds through the inference workspace. Detection results are simulated rather than predictions from trained image models.
-
-[Explore AI Vision & Inference](https://ilmu.olgtx.com/inference)
 
 ## Platform Overview
 
