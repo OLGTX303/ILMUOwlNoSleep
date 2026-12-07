@@ -51,6 +51,29 @@ Contract code check (no Unity needed):
 dotnet run --project unity-twin\Tests\ContractCheck
 ```
 
+## Live demo with the web front end (Member D)
+
+Tested end to end on 7 Dec 2026: all four scenes show every device as fresh in the web page's
+**C · Unity MQTT** mode, and gate, display and conveyor commands return `accepted` then `completed`.
+
+1. **Broker on 1883.** Use the Mosquitto command above. Without Docker, use the pure-Python `amqtt`
+   (`pip install amqtt`, then `amqtt -c broker.yaml`). It must also listen on `[::1]:1883`: Unity
+   connects to `localhost`, which resolves to IPv6 first.
+   ```yaml
+   listeners:
+     default: {type: tcp, bind: "127.0.0.1:1883"}
+     v6: {type: tcp, bind: "[::1]:1883"}
+   plugins:
+     amqtt.plugins.authentication.AnonymousAuthPlugin: {allow_anonymous: true}
+   ```
+2. **Twin bridge.** `cd frontend\twin-bridge; pip install -r requirements.txt; uvicorn app:app --port 8002`
+3. **Web page.** `cd frontend; npm ci; npm run dev`, then open http://127.0.0.1:5173/twin.
+4. **Unity.** Open a scene, press Play, and pick **C · Unity MQTT** on that scenario's page. Only one
+   scene plays at a time.
+
+If Member A's backend runs on the same broker, start it with `MQTT_DEVICE_SIMULATOR=false`, so its
+built-in simulator doesn't also ack Unity's commands.
+
 ## AI agents
 
 Every device carries a name, location, aliases and a description, plus a description and JSON-Schema
