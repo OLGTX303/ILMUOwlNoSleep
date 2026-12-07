@@ -760,9 +760,9 @@ namespace Twin.EditorTools
             var night = NightRig(lamp.transform, head);
             night.transform.rotation = Quaternion.Euler(90, 0, 0);
             var l = night.AddComponent<Light>();
-            l.type = LightType.Spot; l.spotAngle = 120; l.innerSpotAngle = 60; l.range = 18; l.intensity = 16;
+            l.type = LightType.Spot; l.spotAngle = 130; l.innerSpotAngle = 70; l.range = 22; l.intensity = 28;
             l.color = new Color(1f, .78f, .5f); l.shadows = LightShadows.None;
-            Glow("Head", night.transform, head - Vector3.up * 0.05f, new Vector3(.5f, .04f, .25f), new Color(1f, .8f, .55f), 6f).transform.rotation = rot;
+            Glow("Head", night.transform, head - Vector3.up * 0.05f, new Vector3(.75f, .08f, .375f), new Color(1f, .8f, .55f), 6f).transform.rotation = rot;
         }
 
         // Emissive sign with a soft coloured light, night view only.

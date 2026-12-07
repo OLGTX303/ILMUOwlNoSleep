@@ -26,7 +26,8 @@ namespace Twin
         Material sky;
         readonly List<GameObject> nightObjects = new List<GameObject>();
         readonly Dictionary<Renderer, Material[]> windows = new Dictionary<Renderer, Material[]>();
-        bool lampsApplied, init;
+        bool? lampsApplied; // null until the first Apply, so the lamps always get set once
+        bool init;
 
         void Start() => Init();
 
@@ -34,6 +35,9 @@ namespace Twin
         {
             if (init) return;
             init = true;
+            // Forward rendering lights each mesh with at most pixelLightCount lights; the road is one mesh under
+            // every street lamp, so the default 4 would drop most lamp pools at night.
+            QualitySettings.pixelLightCount = Mathf.Max(QualitySettings.pixelLightCount, 16);
             sun = RenderSettings.sun != null ? RenderSettings.sun : FindFirstObjectByType<Light>();
             if (RenderSettings.skybox != null) RenderSettings.skybox = sky = new Material(RenderSettings.skybox); // never edit the asset
             foreach (var t in FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
@@ -43,7 +47,7 @@ namespace Twin
                 var p = r.transform.parent;
                 if (p != null && (p.name.StartsWith("Building") || p.name == "Shop")) windows[r] = r.sharedMaterials;
             }
-            lampsApplied = !LampsOn; // force first apply
+            lampsApplied = null;
         }
 
         void Update()
