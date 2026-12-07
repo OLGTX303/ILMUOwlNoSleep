@@ -36,8 +36,7 @@ services:
     ports:
       - "127.0.0.1:8090:80"
     # Sign-in secrets live only on the server (gitignored): deploy/.env holds ILMU_SESSION (random),
-    # deploy/htpasswd the login: printf "admin:$(openssl passwd -apr1 PASSWORD)
-" > deploy/htpasswd
+    # deploy/htpasswd the login, one line user:hash from: openssl passwd -apr1
     environment: { ILMU_SESSION: "${ILMU_SESSION:?set ILMU_SESSION in deploy/.env}" }
     volumes:
       - ./htpasswd:/etc/nginx/ilmu.htpasswd:ro
