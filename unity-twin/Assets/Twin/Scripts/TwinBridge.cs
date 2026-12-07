@@ -73,6 +73,8 @@ namespace Twin
                         .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce))
                     .WithTopicFilter(f => f.WithTopic(Topics.View(scenarioId))
                         .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce))
+                    .WithTopicFilter(f => f.WithTopic(Topics.AllJointStates(scenarioId))
+                        .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtMostOnce))
                     .Build());
                 Debug.Log("[Twin] MQTT connected");
             };
@@ -107,13 +109,21 @@ namespace Twin
             Publish(Topics.Index(scenarioId), Envelope.Index(scenarioId, list), true);
         }
 
-        // {"action":"focus","device_id":"..."} or {"action":"overview"}
+        // {"action":"focus","device_id":"..."}, {"action":"overview"},
+        // {"action":"time","hour":20.5} or {"action":"time","mode":"auto"}, {"action":"autopilot","on":true}
         void HandleView(string json)
         {
-            var roam = FindFirstObjectByType<RoamCamera>();
-            if (roam == null) return;
             JObject o;
             try { o = JObject.Parse(json); } catch (JsonException) { return; }
+            var day = FindFirstObjectByType<DayCycle>();
+            if ((string)o["action"] == "time" && day != null)
+            {
+                day.hourOverride = (string)o["mode"] == "auto" || o["hour"] == null ? -1 : Mathf.Repeat((float)o["hour"], 24f);
+                return;
+            }
+            if ((string)o["action"] == "autopilot") { FindFirstObjectByType<TwinStyle>()?.Apply((bool?)o["on"] ?? true); return; }
+            var roam = FindFirstObjectByType<RoamCamera>();
+            if (roam == null) return;
             if ((string)o["action"] == "focus" && devices.TryGetValue((string)o["device_id"] ?? "", out var d)) roam.Focus(d.transform);
             else if ((string)o["action"] == "overview") roam.Home();
         }
@@ -123,9 +133,18 @@ namespace Twin
             while (inbox.TryDequeue(out var m))
             {
                 if (m.topic == Topics.View(scenarioId)) HandleView(m.payload);
+                else if (m.topic.EndsWith("/joints/state")) JointState(m.topic, m.payload);
                 else Handle(Command.Parse(m.payload));
             }
             if (reconnect) { reconnect = false; _ = ConnectLoop(); }
+        }
+
+        // Measured joints from a real robot (soarm-bridge) -> the matching twin arm.
+        void JointState(string topic, string payload)
+        {
+            var id = topic.Split('/')[4];
+            if (!devices.TryGetValue(id, out var d) || d is not global::Twin.Devices.SoArm101 arm) return;
+            try { arm.OnRealJoints(JObject.Parse(payload)); } catch (JsonException) { }
         }
 
         // Also used by the click panel when no backend URL is set (offline development).

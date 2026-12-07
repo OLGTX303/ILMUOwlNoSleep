@@ -31,6 +31,8 @@ namespace Twin.Devices
             if (arm != null) arm.localRotation = Quaternion.Euler(0, 0, angle);
         }
 
+        public bool IsOpen => angle > openAngle - 5f;
+
         string Position => !Mathf.Approximately(angle, target) ? "moving" : target > 0 ? "open" : "closed";
         public override void Readings(JObject r) => r["arm_angle"] = Envelope.Reading(angle, "deg");
         public override JObject State() => new JObject { ["position"] = Position, ["arm_angle"] = Mathf.Round(angle) };

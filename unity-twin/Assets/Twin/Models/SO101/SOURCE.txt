@@ -1,0 +1,1 @@
+SO-ARM101 follower URDF (so101_new_calib) and STL meshes from https://github.com/TheRobotStudio/SO-ARM100 (Simulation/SO101), Apache-2.0 (LICENSE.txt). STLs renamed *.stl.bytes so Unity imports them as binary TextAssets.

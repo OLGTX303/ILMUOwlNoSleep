@@ -10,6 +10,7 @@ namespace Twin.Devices
         public Transform[] items;
         public float speed = 0.5f; // m/s
         public bool running = true;
+        [System.NonSerialized] public readonly System.Collections.Generic.HashSet<Transform> held = new System.Collections.Generic.HashSet<Transform>(); // claimed by the robot arm
 
         public override string[] Actions => new[] { "start", "stop", "set_speed" };
         public override string Summary => "Sorting-line conveyor belt carrying items to the robot arm.";
@@ -36,7 +37,7 @@ namespace Twin.Devices
             if (!running) return;
             foreach (var it in items)
             {
-                if (it == null) continue;
+                if (it == null || held.Contains(it)) continue;
                 var local = transform.InverseTransformPoint(it.position);
                 local.z += speed * Time.deltaTime / transform.lossyScale.z;
                 if (local.z > 0.5f) local.z -= 1f; // belt mesh spans local z -0.5..0.5

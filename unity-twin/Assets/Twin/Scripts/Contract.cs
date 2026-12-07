@@ -22,6 +22,10 @@ namespace Twin
         // Additions proposed by C (not in spec v0.1): scene index for AI agents, and camera/view control.
         public static string Index(string s) => $"{Root}/{s}/twin/index"; // retained
         public static string View(string s) => $"{Root}/{s}/twin/view";
+        // Real-robot joint link (proposed by C): twin -> real arm targets, real arm -> twin measured joints.
+        public static string JointTarget(string s, string d) => $"{Root}/{s}/devices/{d}/joints/target";
+        public static string JointState(string s, string d) => $"{Root}/{s}/devices/{d}/joints/state";
+        public static string AllJointStates(string s) => $"{Root}/{s}/devices/+/joints/state";
 
         // Topic components must not contain '/', '+' or '#' (spec section 6).
         public static bool ValidId(string id) =>

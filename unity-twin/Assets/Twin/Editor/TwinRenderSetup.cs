@@ -40,6 +40,12 @@ namespace Twin.EditorTools
                 AssetDatabase.CreateAsset(pipe, pipePath);
             }
 
+            // Forward+: no per-object light cap, so every street lamp lights the (single-mesh) road at night.
+            renderer.renderingMode = RenderingMode.ForwardPlus;
+            renderer.SetDirty();
+            pipe.maxAdditionalLightsCount = 8;
+            EditorUtility.SetDirty(pipe);
+
             GraphicsSettings.defaultRenderPipeline = pipe;
             for (int i = 0; i < QualitySettings.names.Length; i++)
             {
@@ -73,7 +79,7 @@ namespace Twin.EditorTools
             T Add<T>() where T : VolumeComponent { var c = p.Add<T>(true); c.name = typeof(T).Name; AssetDatabase.AddObjectToAsset(c, p); return c; }
             Add<Tonemapping>().mode.value = TonemappingMode.ACES;
             var bloom = Add<Bloom>(); bloom.intensity.value = 0.8f; bloom.threshold.value = 1.0f; bloom.scatter.value = 0.65f;
-            var ca = Add<ColorAdjustments>(); ca.postExposure.value = -0.2f; ca.contrast.value = 12f; ca.saturation.value = 8f;
+            var ca = Add<ColorAdjustments>(); ca.postExposure.value = 0.1f; ca.contrast.value = 12f; ca.saturation.value = 8f;
             var v = Add<Vignette>(); v.intensity.value = 0.22f; v.smoothness.value = 0.5f;
             AssetDatabase.SaveAssets();
             return p;

@@ -11,11 +11,13 @@ over the MQTT contract in *Backend Interface Specification v0.1*, section 6.
    **Twin → Setup URP Look** recreates the pipeline, sky and post-processing assets if they go missing.
 3. Press Play.
 
-| Parking | Traffic | Traffic, FSD view (F) |
+| Parking | Traffic | Traffic, autopilot view (F) at night |
 |---|---|---|
 | ![](Docs/Parking_main.png) | ![](Docs/Traffic_main.png) | ![](Docs/Traffic_fsd.png) |
-| **Home** | **Sorting** | **Parking, FSD view** |
+| **Home** | **Sorting** | **Parking, autopilot view at dusk** |
 | ![](Docs/Home_main.png) | ![](Docs/Sorting_main.png) | ![](Docs/Parking_fsd.png) |
+
+![SO-ARM101 gripping a parcel](Docs/SoArm_grasp.png)
 
 Without a broker the scene still runs: the status bar says `MQTT: offline`. To drive devices from the
 click panel without Member A's backend, clear **Backend Url** on the `Twin` object (commands then run locally).
@@ -72,12 +74,38 @@ To add or replace models, use these names:
 | `Car`, `Building`, `Tree` | parking, traffic | Kenney *Car Kit*, *City Kit (Commercial / Roads)*; Quaternius cars and nature packs |
 | `GuardBooth`, `Post` | parking | Kenney *City Kit*; Poly Haven models |
 | `Sofa`, `Bed`, `Counter`, `Fridge`, `TV`, `Toilet`, `Bathtub` | home | Kenney *Furniture Kit*; Quaternius furniture packs |
-| `Conveyor`, `Shelf`, `Bin`, `ControlPanel`, `Base`, `UpperArm`, `Forearm` | sorting | Kenney *Conveyor Kit*, *Factory Kit* |
+| `Shelf`, `Bin`, `Parcel`, `Desk`, `RackClosed` | sorting | Kenney *Furniture Kit* |
 | `Housing`, `Pole` | traffic | Kenney *City Kit (Roads)* |
 
 Kenney (kenney.nl), Quaternius (quaternius.com) and Poly Haven (polyhaven.com) publish under CC0:
 commercial use is fine and no attribution is required. If the team has to match the real lab 1:1,
 replace these with models of the real equipment and keep the same names.
+
+### SO-ARM101 robot arm (sorting scene)
+
+The arm is built from the official SO-101 URDF and STL meshes ([TheRobotStudio/SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100),
+`Simulation/SO101`, Apache-2.0, copied to `Assets/Twin/Models/SO101/`), scaled 5x. `StlMesh` loads each STL at
+load time and `Urdf` converts ROS frames to Unity. Joint names, axes, zero pose and limits match the real arm, so
+twin degrees are LeRobot degrees. The arm picks parcels off the belt with numeric IK on the real chain. It aims
+the point between the fingers and closes the gripper only until the jaws touch the parcel (30 %), then drops it in the bin.
+
+Link modes (`set_link_mode {mode}`):
+
+| Mode | What happens |
+|---|---|
+| `sim` | Twin only (default). |
+| `drive` | The twin publishes `platform/v1/{s}/devices/robot-arm-01/joints/target`; `soarm-bridge` moves the real arm. |
+| `mirror` | The real arm publishes `.../joints/state`; the twin copies it and refuses motion commands. |
+
+Other actions: `home`, `set_joints {shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper}`, `gripper {position 0-100}`.
+See `../soarm-bridge/README.md` for the hardware side.
+
+### Time of day
+
+`DayCycle` follows the PC clock by default: sun angle and colour, ambient light, fog and sky exposure.
+Street lamps, neon signs and building windows switch on after sunset. **T** cycles morning 7:30 → noon → afternoon →
+evening → night → clock. Agents can set it with view action `time {hour}` or `time {mode: "auto"}` on
+`platform/v1/{s}/twin/view`, and toggle the autopilot view with `autopilot {on}`.
 
 ## Controls
 
@@ -88,7 +116,8 @@ replace these with models of the real equipment and keep the same names.
 | Left click on a device | Panel: live state + action buttons + JSON parameters |
 | Panel → Focus | Fly to the device (micro view) |
 | Tab | Back to the overview (macro view) |
-| F | Toggle FSD-style view: dark world, white vehicles, smart devices glowing cyan |
+| F | Autopilot view: chase camera behind the ego car, blue path ribbon, chevrons, driving HUD |
+| T | Cycle time of day (morning, noon, afternoon, evening, night, follow clock) |
 
 ## Files
 
@@ -97,7 +126,9 @@ replace these with models of the real equipment and keep the same names.
 | `Assets/Twin/Scripts/Contract.cs` | Topics, envelopes, command parsing, dedup. Pure C#, unit-checked |
 | `Assets/Twin/Scripts/TwinBridge.cs` | MQTT client: subscribes to commands, publishes telemetry / state / acks |
 | `Assets/Twin/Scripts/TwinDevice.cs` | Base class for every device: `Actions`, `Reject`, `Run`, `Readings`, `State` |
-| `Assets/Twin/Scripts/Devices/*.cs` | Barrier, GeomagneticSensor, ParkingDisplay, LightSwitch, Curtain, ParticleDevice (AC / humidifier), TrafficIntersection, Conveyor, RobotArm, EnvSensor, TwinCamera |
+| `Assets/Twin/Scripts/Devices/*.cs` | Barrier, GeomagneticSensor, ParkingDisplay, LightSwitch, Curtain, ParticleDevice (AC / humidifier), TrafficIntersection, Conveyor, SoArm101, EnvSensor, TwinCamera |
+| `Assets/Twin/Scripts/StlMesh.cs` | STL loader and URDF → Unity frame conversion |
+| `Assets/Twin/Scripts/DayCycle.cs`, `EgoDrive.cs`, `TwinStyle.cs` | Time of day; ego car driving its route; autopilot view and HUD |
 | `Assets/Twin/Scripts/RoamCamera.cs`, `DeviceInspector.cs` | Roam mode, click-to-control panel |
 | `Assets/Twin/Editor/TwinSceneBuilder.cs` | Greybox scene generator for all four scenarios |
 
@@ -133,7 +164,7 @@ On quit each device's retained state is republished with `online: false`.
 | smart-traffic | `env-intersection-01` | — | temperature, humidity, illuminance |
 | smart-traffic | `camera-intersection-01` | capture | camera metadata topic |
 | smart-sorting | `conveyor-01` | start, stop, set_speed {speed 0–3 m/s} | speed (m/s), running (bool) |
-| smart-sorting | `robot-arm-01` | start, stop, emergency_stop, reset | running (bool), cycles (count) |
+| smart-sorting | `robot-arm-01` | start, stop, emergency_stop, reset, home, set_joints, gripper, set_link_mode | joint angles (deg), gripper (%), running, cycles, link_mode |
 | smart-sorting | `env-workshop-01` | — | temperature, humidity, illuminance |
 | smart-sorting | `camera-sorting-01` | capture | camera metadata topic |
 
@@ -156,5 +187,5 @@ IDs are set in each component's **Device Id** field. If A's registry uses differ
 - **WebGL / embedding in Member D's web page.** WebGL has no raw TCP, so `TwinBridge` would need MQTT over WebSocket through a JavaScript plugin. Standalone build works today.
 - **Web app inside the 3D scene (spec 3.x.4).** Needs a web-view plugin, or D's page wrapping the twin instead. Not started.
 - **Command REST body.** `DeviceInspector` posts `{"action","parameters","requested_by"}` to `POST /api/v1/devices/{id}/commands`; confirm with Member A.
-- **1:1 models.** Props are stylised Kenney models; devices (barrier, signals, conveyor, robot arm) are still primitives. Replace with models of the real equipment and keep the device components.
+- **1:1 models.** Props are stylised Kenney models; the robot arm is the real SO-101 CAD. Barrier, signals and conveyor are built from detailed primitives. Replace them with models of the real equipment and keep the device components.
 - **Gaussian splatting.** Needs a capture of the real site (phone video → Postshot / Luma / Polycam `.ply`) plus the MIT *UnityGaussianSplatting* package (D3D12/Vulkan). Devices would sit on top of the splat as they do now.

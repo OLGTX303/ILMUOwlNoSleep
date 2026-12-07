@@ -27,9 +27,13 @@ namespace Twin.EditorTools
 
             // ETC barrier: arm pivots at the post top.
             var gate = new GameObject("Gate"); gate.transform.SetParent(root); gate.transform.position = new Vector3(-4, 0, -10);
-            Box("Post", gate.transform, new Vector3(-4, 0.6f, -10), new Vector3(0.4f, 1.2f, 0.4f), Yellow);
-            var pivot = new GameObject("ArmPivot").transform; pivot.SetParent(gate.transform); pivot.position = new Vector3(-4, 1.1f, -10);
-            Box("Arm", pivot, new Vector3(-2f, 1.1f, -10), new Vector3(4f, 0.12f, 0.12f), Color.red);
+            Box("Post", gate.transform, new Vector3(-4, 0.55f, -10), new Vector3(0.35f, 1.1f, 0.3f), Yellow);
+            Box("PostCap", gate.transform, new Vector3(-4, 1.12f, -10), new Vector3(0.4f, 0.05f, 0.35f), Dark);
+            Box("Plinth", gate.transform, new Vector3(-4, 0.04f, -10), new Vector3(0.6f, 0.08f, 0.5f), Grey);
+            var pivot = new GameObject("ArmPivot").transform; pivot.SetParent(gate.transform); pivot.position = new Vector3(-4, 1.0f, -10);
+            Box("Arm", pivot, new Vector3(-2f, 1.0f, -10), new Vector3(0.09f, 4f, 0.09f), White, PrimitiveType.Cylinder, Vector3.forward * 90);
+            for (int i = 0; i < 4; i++) Box("Stripe", pivot, new Vector3(-0.7f - i * 0.95f, 1.0f, -10), new Vector3(0.1f, 0.4f, 0.1f), Color.red, PrimitiveType.Cylinder, Vector3.forward * 90);
+            Box("Rest", gate.transform, new Vector3(-0.2f, 0.5f, -10), new Vector3(0.08f, 1f, 0.08f), Yellow, PrimitiveType.Cylinder);
             Device<Barrier>(gate, "actuator-gate-01", "Entrance barrier", "car park entrance", "gate", "boom gate", "ETC barrier", "entry barrier").arm = pivot;
 
             // Display board with live free-space count.
@@ -43,18 +47,31 @@ namespace Twin.EditorTools
             for (int row = 0; row < 2; row++)
                 for (int col = 0; col < 4; col++)
                 {
-                    var s = Box($"Space{n:00}", root, new Vector3(-4.5f + col * 3f, 0.02f, 2 + row * 7f), new Vector3(2.6f, 0.04f, 5f), new Color(.2f, .62f, .35f));
+                    // Real bays: painted asphalt, sensor puck in the middle, bay-guidance LED on a short post at the head.
+                    float bx = -4.5f + col * 3f, bz = 2 + row * 7f, head = bz + (row == 0 ? -2.3f : 2.3f);
+                    var s = Box($"Space{n:00}", root, new Vector3(bx, 0.015f, bz), new Vector3(2.6f, 0.03f, 5f), new Color(.19f, .19f, .2f));
+                    Box("Sensor", s.transform, new Vector3(bx, 0.035f, bz), new Vector3(0.18f, 0.01f, 0.18f), Dark, PrimitiveType.Cylinder);
+                    Box("LedPost", s.transform, new Vector3(bx + 1.1f, 0.5f, head), new Vector3(0.05f, 1f, 0.05f), Grey, PrimitiveType.Cylinder);
+                    var led = Box("BayLed", s.transform, new Vector3(bx + 1.1f, 1.05f, head), Vector3.one * 0.16f, new Color(.2f, .62f, .35f), PrimitiveType.Sphere);
                     var g = Device<GeomagneticSensor>(s, $"geomag-space-{n:00}", $"Parking space {n}", row == 0 ? "front row" : "back row", $"space {n}", $"bay {n}", "parking spot");
                     n++;
-                    g.indicator = s.GetComponentInChildren<Renderer>();
+                    g.indicator = led.GetComponentInChildren<Renderer>();
                 }
+
+            for (int row = 0; row < 2; row++)
+                for (int col = 0; col < 5; col++)
+                    Box("BayLine", root, new Vector3(-6f + col * 3f, 0.03f, 2 + row * 7f), new Vector3(0.14f, 0.01f, 5.2f), White);
 
             // Props: replaced by Assets/Twin/Models/Car.fbx, Tree.fbx etc. when present.
             Box("Car", root, new Vector3(-2f, 0.75f, -14f), new Vector3(1.9f, 1.5f, 4.2f), Blue);
             Box("Taxi", root, new Vector3(9f, 0.75f, -4f), new Vector3(1.9f, 1.5f, 4.2f), Color.red);
             for (int i = 0; i < 4; i++) Box("Tree", root, new Vector3(13f, 2f, -12f + i * 7f), new Vector3(2f, 4f, 2f), new Color(.2f, .5f, .2f));
             for (int i = 0; i < 3; i++) Box("Cone", root, new Vector3(1f + i * 0.8f, 0.35f, -10.6f), new Vector3(0.4f, 0.7f, 0.4f), new Color(1f, .5f, 0));
-            foreach (var x in new[] { -8f, 4f }) Box("StreetLight", root, new Vector3(x, 2.5f, 12f), new Vector3(1.2f, 5f, 1.2f), Grey);
+            foreach (var x in new[] { -8f, 4f }) StreetLamp(root, new Vector3(x, 2.5f, 12f));
+            foreach (var z in new[] { -6f, 0f, 6f }) StreetLamp(root, new Vector3(-10f, 2.5f, z));
+            Neon(root, "NeonSign", new Vector3(-7f, 2.7f, -11.3f), new Vector3(2f, 0.25f, 0.05f), new Color(.1f, .8f, 1f));
+            var egoP = Ego(root, "Parking space 3", 15, 3.5f, new[] { new Vector3(-2, 0, -24), new Vector3(-2, 0, -11.8f), new Vector3(-2, 0, -5), new Vector3(0, 0, -3.2f), new Vector3(1.5f, 0, -1), new Vector3(1.5f, 0, 2.5f) });
+            egoP.gate = gate.GetComponent<Barrier>(); egoP.gateStopIndex = 1;
             Cam(root, "camera-entry-01", "Entrance camera", "car park entrance", new Vector3(-6, 4, -14), new Vector3(-2, 0.5f, -9));
             End("Parking");
         }
@@ -84,6 +101,14 @@ namespace Twin.EditorTools
             Box("TV", root, new Vector3(-3f, 0.8f, -0.4f), new Vector3(1.4f, 0.8f, 0.1f), Dark);
             Box("Toilet", root, new Vector3(4.4f, 0.4f, 1f), new Vector3(0.45f, 0.8f, 0.7f), White);
             Box("Bathtub", root, new Vector3(3.5f, 0.3f, 3.5f), new Vector3(1.6f, 0.6f, 0.8f), White);
+            Box("Microwave", root, new Vector3(0.9f, 1.05f, -4.65f), new Vector3(0.5f, 0.3f, 0.35f), White);
+            Box("CoffeeMachine", root, new Vector3(1.8f, 1.05f, -4.7f), new Vector3(0.25f, 0.3f, 0.25f), Dark);
+            Box("FloorLamp", root, new Vector3(-4.5f, 0.75f, -4.4f), new Vector3(0.4f, 1.5f, 0.4f), White);
+            Box("SideTable", root, new Vector3(-4.3f, 0.25f, 2.2f), new Vector3(0.5f, 0.5f, 0.5f), Wood);
+            Box("TableLamp", root, new Vector3(-4.3f, 0.65f, 2.2f), new Vector3(0.25f, 0.3f, 0.25f), White);
+            Box("Washer", root, new Vector3(1.0f, 0.42f, 4.6f), new Vector3(0.6f, 0.85f, 0.6f), White);
+            Box("Bookcase", root, new Vector3(-1.2f, 0.9f, 4.7f), new Vector3(1.2f, 1.8f, 0.4f), Wood);
+            Box("Trashcan", root, new Vector3(2.3f, 0.25f, -4.6f), new Vector3(0.3f, 0.5f, 0.3f), Grey);
 
             // Curtain on the living-room south window, anchored at the left edge so it shrinks sideways.
             var curtainGo = new GameObject("Curtain"); curtainGo.transform.SetParent(root); curtainGo.transform.position = new Vector3(-4.5f, 1.2f, -4.95f);
@@ -109,11 +134,33 @@ namespace Twin.EditorTools
             Box("RoadNS", root, new Vector3(0, 0, 0), new Vector3(8, 0.02f, 60), Asphalt);
             Box("RoadEW", root, new Vector3(0, 0.005f, 0), new Vector3(60, 0.02f, 8), Asphalt);
             for (float d = -28; d <= 28; d += 3)
-                if (Mathf.Abs(d) > 6)
+                if (Mathf.Abs(d) > 8)
                 {
                     Box("LaneMark", root, new Vector3(0, 0.02f, d), new Vector3(0.15f, 0.01f, 1.5f), White);
                     Box("LaneMark", root, new Vector3(d, 0.02f, 0), new Vector3(1.5f, 0.01f, 0.15f), White);
                 }
+
+            var concrete = new Color(.68f, .68f, .66f);
+            foreach (var sx in new[] { -1f, 1f })
+                foreach (var sz in new[] { -1f, 1f })
+                {
+                    Box("Sidewalk", root, new Vector3(sx * 5.5f, 0.075f, sz * 17f), new Vector3(3f, 0.15f, 26f), concrete);
+                    Box("Sidewalk", root, new Vector3(sx * 17f, 0.075f, sz * 5.5f), new Vector3(26f, 0.15f, 3f), concrete);
+                    Box("SmallTree", root, new Vector3(sx * 6.4f, 1.6f, sz * 9.5f), new Vector3(1.6f, 3.2f, 1.6f), Grass);
+                    Box("SmallTree", root, new Vector3(sx * 9.5f, 1.6f, sz * 6.4f), new Vector3(1.6f, 3.2f, 1.6f), Grass);
+                    Box("Tree", root, new Vector3(sx * 6.4f, 2f, sz * 21f), new Vector3(2f, 4f, 2f), Grass);
+                }
+            for (int k = 0; k < 8; k++) // zebra crossings on all four approaches
+            {
+                float o = -3.15f + k * 0.9f;
+                foreach (var e in new[] { -6.5f, 6.5f })
+                {
+                    Box("Zebra", root, new Vector3(o, 0.02f, e), new Vector3(0.45f, 0.01f, 2f), White);
+                    Box("Zebra", root, new Vector3(e, 0.02f, o), new Vector3(2f, 0.01f, 0.45f), White);
+                }
+            }
+            Box("SUV", root, new Vector3(20f, 0.75f, -2.5f), new Vector3(4.2f, 1.5f, 1.9f), Grey);
+            Box("Police", root, new Vector3(-22f, 0.75f, 2.5f), new Vector3(4.2f, 1.5f, 1.9f), Grey);
 
             var go = new GameObject("Intersection"); go.transform.SetParent(root);
             var ti = Device<TrafficIntersection>(go, "signal-intersection-01", "Main intersection signals", "main crossroads", "traffic lights", "traffic signal", "stoplight");
@@ -127,10 +174,18 @@ namespace Twin.EditorTools
                 Box(b, root, new Vector3(x, 6f, z), new Vector3(16f, 12f, 16f), new Color(.6f, .6f, .65f));
             Box("Car", root, new Vector3(-2f, 0.75f, 14f), new Vector3(1.9f, 1.5f, 4.2f), Blue);
             Box("Taxi", root, new Vector3(14f, 0.75f, 2f), new Vector3(4.2f, 1.5f, 1.9f), Color.red);
-            Box("Van", root, new Vector3(2f, 1f, -16f), new Vector3(2f, 2f, 4.6f), White);
+            Box("Van", root, new Vector3(-2f, 1f, -16f), new Vector3(2f, 2f, 4.6f), White);
+            Box("Delivery", root, new Vector3(-20f, 1.1f, -2f), new Vector3(5f, 2.2f, 2.1f), White);
+            Box("SportsCar", root, new Vector3(2f, 0.6f, 20f), new Vector3(1.9f, 1.2f, 4.2f), Color.red);
+            Box("LuxurySUV", root, new Vector3(-6.8f, 0.8f, 20f), new Vector3(1.9f, 1.6f, 4.4f), Dark);
             foreach (var (x, z) in new[] { (5.5f, 12f), (-5.5f, -12f), (12f, -5.5f), (-12f, 5.5f) })
-                Box("StreetLight", root, new Vector3(x, 2.5f, z), new Vector3(1.2f, 5f, 1.2f), Grey);
+                StreetLamp(root, new Vector3(x, 2.5f, z));
             Device<EnvSensor>(Box("EnvSensor", root, new Vector3(6, 3, -6), Vector3.one * 0.2f, Blue), "env-intersection-01", "Roadside weather sensor", "main crossroads", "temperature sensor");
+            foreach (var z in new[] { -24f, -16f, 18f, 26f }) StreetLamp(root, new Vector3(5.5f, 2.5f, z));
+            Neon(root, "NeonSign", new Vector3(-6.2f, 3f, -9f), new Vector3(0.05f, 0.5f, 5f), new Color(1f, .2f, .8f));
+            Neon(root, "NeonSign", new Vector3(-9f, 1.5f, -6.2f), new Vector3(5f, 0.3f, 0.05f), new Color(.1f, .8f, 1f));
+            var egoT = Ego(root, "Main crossroads, north exit", 25, 6f, new[] { new Vector3(2, 0, -29), new Vector3(2, 0, -7), new Vector3(2, 0, 29) });
+            egoT.signal = ti; egoT.signalStopIndex = 1;
             Cam(root, "camera-intersection-01", "Intersection camera", "main crossroads", new Vector3(-7, 7, -7), Vector3.zero);
             End("Traffic");
         }
@@ -139,29 +194,52 @@ namespace Twin.EditorTools
         static void Sorting()
         {
             var root = Begin("smart-sorting", "Sorting", new Vector3(8, 9, -9), new Vector3(0, 0.8f, 0));
-            Box("Floor", root, new Vector3(0, -0.05f, 0), new Vector3(14, 0.1f, 14), Grey);
-            var belt = Box("Conveyor", root, new Vector3(0, 0.7f, 0), new Vector3(1.2f, 0.2f, 8f), Dark);
+            Box("Floor", root, new Vector3(0, -0.05f, 0), new Vector3(14, 0.1f, 14), new Color(.5f, .5f, .48f));
+            foreach (var x in new[] { -1.1f, 1.1f }) Box("SafetyLine", root, new Vector3(x, 0.002f, 0), new Vector3(0.1f, 0.004f, 9f), Yellow);
+            // Belt surface (the Conveyor device moves items along its local z) on an aluminium frame with legs and end drums.
+            var belt = Box("Conveyor", root, new Vector3(0, 0.77f, 0), new Vector3(0.9f, 0.06f, 8f), new Color(.09f, .09f, .1f));
+            var alu = new Color(.72f, .74f, .76f);
+            foreach (var x in new[] { -0.52f, 0.52f })
+            {
+                Box("Rail", root, new Vector3(x, 0.76f, 0), new Vector3(0.08f, 0.16f, 8.2f), alu);
+                for (float z = -3.6f; z <= 3.7f; z += 1.8f) Box("Leg", root, new Vector3(x, 0.35f, z), new Vector3(0.07f, 0.7f, 0.07f), alu);
+            }
+            for (float z = -3.6f; z <= 3.7f; z += 1.8f) Box("Brace", root, new Vector3(0, 0.25f, z), new Vector3(1.04f, 0.05f, 0.05f), alu);
+            foreach (var z in new[] { -4.05f, 4.05f }) Box("Drum", root, new Vector3(0, 0.74f, z), new Vector3(0.18f, 0.96f, 0.18f), Grey, PrimitiveType.Cylinder, Vector3.forward * 90);
+            Box("Motor", root, new Vector3(0.68f, 0.6f, 4.0f), new Vector3(0.22f, 0.3f, 0.22f), Blue, PrimitiveType.Cylinder, Vector3.forward * 90);
             var items = new List<Transform>();
             var colors = new[] { Color.red, Color.green, Blue, Yellow, Color.red };
             for (int i = 0; i < colors.Length; i++)
-                items.Add(Box($"Item{i}", root, new Vector3(0, 0.95f, -3.5f + i * 1.6f), Vector3.one * 0.3f, colors[i]).transform);
+            {
+                var at = new Vector3(0, 0.91f, -3.5f + i * 1.6f);
+                var parcel = ModelIn(FindModel("Parcel"), $"Item{i}", root, at, Vector3.one * 0.22f);
+                Box("Label", parcel.transform, at + new Vector3(0, 0.112f, 0), new Vector3(0.12f, 0.004f, 0.08f), colors[i]); // sort-colour shipping label
+                items.Add(parcel.transform);
+            }
             var conv = Device<Conveyor>(belt, "conveyor-01", "Sorting conveyor", "sorting line", "belt", "conveyor belt", "line");
             conv.items = items.ToArray();
 
-            var arm = new GameObject("RobotArm"); arm.transform.SetParent(root); arm.transform.position = new Vector3(1.6f, 0, 2.5f);
-            Box("Base", arm.transform, new Vector3(1.6f, 0.4f, 2.5f), new Vector3(0.6f, 0.4f, 0.6f), Yellow, PrimitiveType.Cylinder);
-            var basePivot = Pivot("BasePivot", arm.transform, new Vector3(1.6f, 0.8f, 2.5f));
-            Box("UpperArm", basePivot, new Vector3(1.6f, 1.3f, 2.5f), new Vector3(0.2f, 1f, 0.2f), Yellow);
-            var elbow = Pivot("Elbow", basePivot, new Vector3(1.6f, 1.8f, 2.5f));
-            Box("Forearm", elbow, new Vector3(1.0f, 1.8f, 2.5f), new Vector3(1.2f, 0.15f, 0.15f), Yellow);
-            var ra = Device<RobotArm>(arm, "robot-arm-01", "Sorting robot arm", "sorting line", "robot", "manipulator", "picker", "gripper");
-            ra.basePivot = basePivot; ra.elbow = elbow;
+            Box("Pedestal", root, new Vector3(0.85f, 0.19f, 2.6f), new Vector3(0.45f, 0.38f, 0.45f), new Color(.25f, .27f, .3f), PrimitiveType.Cylinder);
+            Box("MountPlate", root, new Vector3(0.85f, 0.39f, 2.6f), new Vector3(0.6f, 0.02f, 0.6f), alu);
+            var so = SoArm(root, new Vector3(0.85f, 0.4f, 2.6f), 5f);
+            so.transform.rotation = Quaternion.Euler(0, -30, 0); // keeps belt pick (pan ~-73) and bin drop (~70) inside the +-110 pan limit
+            so.conveyor = conv;
+            so.pickPoint = Pivot("PickPoint", root, new Vector3(0, 0.91f, 2.6f));
+            so.placePoint = Pivot("PlacePoint", root, new Vector3(1.2f, 0.6f, 3.3f));
             Box("Shelf", root, new Vector3(-5f, 1.5f, 4f), new Vector3(3f, 3f, 1f), Wood);
-            Box("ControlPanel", root, new Vector3(-1.5f, 0.6f, -4.5f), new Vector3(0.8f, 1.2f, 0.5f), Blue);
-            Box("Bin", root, new Vector3(3.5f, 0.4f, 2.5f), new Vector3(1f, 0.8f, 1f), Wood);
+            var panelBox = Box("ControlPanel", root, new Vector3(-1.5f, 0.6f, -4.5f), new Vector3(0.8f, 1.2f, 0.5f), new Color(.85f, .85f, .82f));
+            Box("HMI", panelBox.transform, new Vector3(-1.5f, 0.85f, -4.24f), new Vector3(0.45f, 0.3f, 0.02f), Dark);
+            Box("EStop", panelBox.transform, new Vector3(-1.3f, 0.45f, -4.24f), new Vector3(0.1f, 0.03f, 0.1f), Color.red, PrimitiveType.Cylinder, Vector3.right * 90);
+            Box("Start", panelBox.transform, new Vector3(-1.65f, 0.45f, -4.24f), new Vector3(0.07f, 0.03f, 0.07f), Color.green, PrimitiveType.Cylinder, Vector3.right * 90);
+            Box("Bin", root, new Vector3(1.2f, 0.3f, 3.3f), new Vector3(0.8f, 0.6f, 0.8f), Wood);
             for (int i = 0; i < 3; i++) Box("Parcel", root, new Vector3(-5.8f + i * 0.8f, 0.3f, 2.8f), Vector3.one * 0.6f, Wood);
             Box("Desk", root, new Vector3(-3.5f, 0.4f, -4.5f), new Vector3(1.6f, 0.8f, 0.8f), Wood);
             Box("Monitor", root, new Vector3(-3.5f, 1.05f, -4.6f), new Vector3(0.6f, 0.5f, 0.2f), Dark);
+            Box("Keyboard", root, new Vector3(-3.5f, 0.82f, -4.3f), new Vector3(0.45f, 0.03f, 0.15f), Dark);
+            Box("Laptop", root, new Vector3(-2.9f, 0.9f, -4.4f), new Vector3(0.35f, 0.2f, 0.25f), Grey);
+            Box("OfficeChair", root, new Vector3(-3.5f, 0.5f, -3.7f), new Vector3(0.6f, 1f, 0.6f), Dark);
+            Box("Trashcan", root, new Vector3(-2.4f, 0.25f, -4.6f), new Vector3(0.3f, 0.5f, 0.3f), Grey);
+            Box("RackClosed", root, new Vector3(-5f, 1f, -1f), new Vector3(2.2f, 2f, 0.6f), Wood);
 
             Device<EnvSensor>(Box("EnvSensor", root, new Vector3(-3, 1.5f, 0), Vector3.one * 0.15f, Blue), "env-workshop-01", "Workshop climate sensor", "workshop", "temperature sensor");
             Cam(root, "camera-sorting-01", "Sorting line camera", "sorting line", new Vector3(0, 4, -4), new Vector3(0, 0.8f, 0));
@@ -185,6 +263,7 @@ namespace Twin.EditorTools
             twin.AddComponent<TwinBridge>().scenarioId = scenario;
             twin.AddComponent<DeviceInspector>().roam = roam;
             twin.AddComponent<TwinStyle>();
+            twin.AddComponent<DayCycle>();
             return root;
         }
 
@@ -240,7 +319,7 @@ namespace Twin.EditorTools
 
         // scale is world size: divided by the parent's scale so children of scaled boxes don't stretch.
         // If Assets/Twin/Models/<name>.(prefab|fbx|obj|glb|gltf) exists, that model is used instead of the primitive.
-        static GameObject Box(string name, Transform parent, Vector3 worldPos, Vector3 scale, Color c, PrimitiveType type = PrimitiveType.Cube)
+        static GameObject Box(string name, Transform parent, Vector3 worldPos, Vector3 scale, Color c, PrimitiveType type = PrimitiveType.Cube, Vector3 euler = default)
         {
             var model = FindModel(name);
             if (model != null) return ModelIn(model, name, parent, worldPos, scale);
@@ -248,6 +327,8 @@ namespace Twin.EditorTools
             go.name = name;
             go.transform.SetParent(parent, false);
             go.transform.position = worldPos;
+            go.transform.rotation = Quaternion.Euler(euler); // scale is along the primitive's own axes
+            if (type == PrimitiveType.Cylinder) scale.y *= 0.5f; // Unity's cylinder is 2 units tall
             var ps = parent != null ? parent.lossyScale : Vector3.one;
             go.transform.localScale = new Vector3(scale.x / ps.x, scale.y / ps.y, scale.z / ps.z);
             go.GetComponentInChildren<Renderer>().sharedMaterial = Mat(c);
@@ -257,8 +338,10 @@ namespace Twin.EditorTools
         // Bundled CC0 Kenney models (kenney.nl) used for a part name when no Assets/Twin/Models/<name>.* override exists.
         static readonly Dictionary<string, string> Kenney = new Dictionary<string, string>
         {
-            ["Car"] = "car-kit/sedan", ["Taxi"] = "car-kit/taxi", ["SUV"] = "car-kit/suv", ["Van"] = "car-kit/van",
-            ["Police"] = "car-kit/police", ["Cone"] = "car-kit/cone",
+            ["Car"] = "car-kit/sedan", ["EgoCar"] = "car-kit/suv", ["Taxi"] = "car-kit/taxi", ["SUV"] = "car-kit/suv", ["Van"] = "car-kit/van",
+            ["Police"] = "car-kit/police", ["Cone"] = "city-kit-roads/construction-cone",
+            ["Delivery"] = "car-kit/delivery", ["SportsCar"] = "car-kit/hatchback-sports", ["LuxurySUV"] = "car-kit/suv-luxury",
+            ["GuardBooth"] = "city-kit-suburban/building-type-b",
             ["Tree"] = "city-kit-suburban/tree-large", ["SmallTree"] = "city-kit-suburban/tree-small",
             ["Planter"] = "city-kit-suburban/planter", ["Fence"] = "city-kit-suburban/fence-1x4",
             ["Building"] = "city-kit-commercial/building-skyscraper-a", ["Building2"] = "city-kit-commercial/building-skyscraper-b",
@@ -271,6 +354,10 @@ namespace Twin.EditorTools
             ["Toilet"] = "furniture-kit/toilet", ["Bathtub"] = "furniture-kit/bathtub", ["Sink"] = "furniture-kit/bathroomSink",
             ["CoffeeTable"] = "furniture-kit/tableCoffee", ["Plant"] = "furniture-kit/pottedPlant", ["Rug"] = "furniture-kit/rugRectangle",
             ["Desk"] = "furniture-kit/desk", ["Monitor"] = "furniture-kit/computerScreen",
+            ["Keyboard"] = "furniture-kit/computerKeyboard", ["Laptop"] = "furniture-kit/laptop", ["OfficeChair"] = "furniture-kit/chairDesk",
+            ["Trashcan"] = "furniture-kit/trashcan", ["RackClosed"] = "furniture-kit/bookcaseClosedWide", ["Bookcase"] = "furniture-kit/bookcaseClosedWide",
+            ["Microwave"] = "furniture-kit/kitchenMicrowave", ["CoffeeMachine"] = "furniture-kit/kitchenCoffeeMachine", ["Washer"] = "furniture-kit/washer",
+            ["FloorLamp"] = "furniture-kit/lampRoundFloor", ["TableLamp"] = "furniture-kit/lampSquareTable", ["SideTable"] = "furniture-kit/sideTable",
             ["Shelf"] = "furniture-kit/bookcaseOpen", ["Bin"] = "furniture-kit/cardboardBoxOpen", ["Parcel"] = "furniture-kit/cardboardBoxClosed",
         };
 
@@ -371,7 +458,7 @@ namespace Twin.EditorTools
             var pole = new GameObject($"Signal{name}").transform;
             pole.SetParent(parent, false);
             pole.position = pos; pole.rotation = Quaternion.Euler(0, facingY, 0);
-            Box("Pole", pole, pos + Vector3.up * 1.75f, new Vector3(0.2f, 3.5f, 0.2f), Grey);
+            Box("Pole", pole, pos + Vector3.up * 1.75f, new Vector3(0.16f, 3.5f, 0.16f), Grey, PrimitiveType.Cylinder);
             var housing = Box("Housing", pole, pos + Vector3.up * 3.6f, new Vector3(0.5f, 1.4f, 0.4f), Dark);
             housing.transform.rotation = pole.rotation;
             Renderer Bulb(float y, Color c)
@@ -380,6 +467,176 @@ namespace Twin.EditorTools
                 return s.GetComponentInChildren<Renderer>();
             }
             return new TrafficIntersection.Head { red = Bulb(4.05f, Color.red), yellow = Bulb(3.6f, Color.yellow), green = Bulb(3.15f, Color.green) };
+        }
+
+        // Street lamp model + a warm downlight and glowing head that only switch on in the night (autopilot) view.
+        static void StreetLamp(Transform root, Vector3 pos)
+        {
+            var lamp = Box("StreetLight", root, pos, new Vector3(1.2f, 5f, 1.2f), Grey);
+            var night = NightRig(lamp.transform, pos + Vector3.up * 2.3f);
+            night.transform.rotation = Quaternion.Euler(90, 0, 0);
+            var l = night.AddComponent<Light>();
+            l.type = LightType.Spot; l.spotAngle = 120; l.innerSpotAngle = 60; l.range = 16; l.intensity = 14;
+            l.color = new Color(1f, .78f, .5f); l.shadows = LightShadows.None;
+            Glow("Head", night.transform, pos + Vector3.up * 2.35f, new Vector3(.45f, .12f, .45f), new Color(1f, .8f, .55f), 6f).transform.rotation = Quaternion.identity;
+        }
+
+        // Emissive sign with a soft coloured light, night view only.
+        static void Neon(Transform root, string name, Vector3 pos, Vector3 size, Color c)
+        {
+            var night = NightRig(root, pos);
+            Glow(name, night.transform, pos, size, c, 5f);
+            var l = night.AddComponent<Light>();
+            l.type = LightType.Point; l.range = 6; l.intensity = 3; l.color = c; l.shadows = LightShadows.None;
+        }
+
+        // Objects named NightLight start inactive; TwinStyle switches them on for the night view.
+        static GameObject NightRig(Transform parent, Vector3 pos)
+        {
+            var go = new GameObject("NightLight");
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            var ps = parent.lossyScale;
+            go.transform.localScale = new Vector3(1 / ps.x, 1 / ps.y, 1 / ps.z);
+            go.SetActive(false);
+            return go;
+        }
+
+        static GameObject Glow(string name, Transform parent, Vector3 pos, Vector3 size, Color c, float intensity)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            var ps = parent.lossyScale;
+            go.transform.localScale = new Vector3(size.x / ps.x, size.y / ps.y, size.z / ps.z);
+            var r = go.GetComponent<Renderer>();
+            r.sharedMaterial = GlowMat(c, intensity);
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            return go;
+        }
+
+        static Material GlowMat(Color c, float intensity)
+        {
+            Folder("Assets/Twin/Generated");
+            var path = $"Assets/Twin/Generated/Glow_{ColorUtility.ToHtmlStringRGB(c)}_{intensity:0}.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m != null) return m;
+            m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = c };
+            m.SetColor("_BaseColor", c);
+            m.EnableKeyword("_EMISSION");
+            m.SetColor("_EmissionColor", c * intensity);
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            AssetDatabase.CreateAsset(m, path);
+            return m;
+        }
+
+        // Simulated self-driving car: dark SUV, blue light bar, tail lights, headlights and a red brake-light pool.
+        static EgoDrive Ego(Transform root, string destination, int limitMph, float speed, Vector3[] path)
+        {
+            var dir = (path[1] - path[0]).normalized;
+            var car = Box("EgoCar", root, path[0] + Vector3.up * 0.75f, new Vector3(1.9f, 1.5f, 4.4f), Dark);
+            // Lights sit on the model's own bounds (measured before turning the car), not on the greybox slot.
+            var b = Bounds(car); var c0 = car.transform.position;
+            float front = b.max.z - c0.z, rear = b.min.z - c0.z, w = b.size.x * 0.8f, lamp = b.min.y - c0.y + b.size.y * 0.42f;
+            car.transform.rotation = Quaternion.LookRotation(dir);
+            Vector3 P(float x, float y, float z) => car.transform.TransformPoint(new Vector3(x, y, z));
+            Glow("Lightbar", car.transform, P(0, lamp, front + 0.01f), new Vector3(w, 0.05f, 0.04f), new Color(.2f, .55f, 1f), 8f).transform.rotation = car.transform.rotation;
+            Glow("Taillight", car.transform, P(0, lamp, rear - 0.01f), new Vector3(w, 0.07f, 0.04f), new Color(1f, .1f, .08f), 6f).transform.rotation = car.transform.rotation;
+
+            var head = NightRig(car.transform, P(0, lamp, front + 0.1f));
+            head.transform.rotation = Quaternion.LookRotation(dir + Vector3.down * 0.12f);
+            var hl = head.AddComponent<Light>();
+            hl.type = LightType.Spot; hl.spotAngle = 70; hl.range = 28; hl.intensity = 20; hl.color = new Color(.85f, .92f, 1f); hl.shadows = LightShadows.Soft;
+
+            var brake = new GameObject("BrakeGlow");
+            brake.transform.SetParent(car.transform, false);
+            brake.transform.position = P(0, b.min.y - c0.y + 0.35f, rear - 0.7f);
+            var bl = brake.AddComponent<Light>();
+            bl.type = LightType.Point; bl.range = 4.5f; bl.intensity = 0; bl.color = new Color(1f, .08f, .05f); bl.shadows = LightShadows.None;
+
+            var ego = car.AddComponent<EgoDrive>();
+            ego.path = path; ego.destination = destination; ego.speedLimitMph = limitMph; ego.maxSpeed = speed; ego.brakeGlow = bl;
+            return ego;
+        }
+
+        // SO-ARM101 from the official URDF + STL (TheRobotStudio SO-ARM100 repo, Simulation/SO101, Apache-2.0),
+        // scaled `scale` x. Each URDF joint becomes Frame (fixed origin) -> Pivot (rotates about the joint axis) -> child link.
+        const string So101Dir = "Assets/Twin/Models/SO101";
+
+        static SoArm101 SoArm(Transform root, Vector3 at, float scale)
+        {
+            var urdf = System.Xml.Linq.XDocument.Parse(System.IO.File.ReadAllText($"{So101Dir}/so101_new_calib.urdf.txt")).Root;
+            var mats = new Dictionary<string, Material>
+            {
+                ["3d_printed"] = Mat(new Color(.95f, .95f, .93f)), // white PLA print (URDF default is yellow)
+                ["sts3215"] = Mat(new Color(.07f, .07f, .08f)),
+            };
+            var go = new GameObject("SO-ARM101");
+            go.transform.SetParent(root, false);
+            go.transform.position = at;
+            go.transform.localScale = Vector3.one * scale;
+
+            var links = new Dictionary<string, Transform>();
+            Transform Link(string name, Transform parent)
+            {
+                var t = new GameObject(name).transform;
+                t.SetParent(parent, false);
+                foreach (var link in urdf.Elements("link"))
+                {
+                    if ((string)link.Attribute("name") != name) continue;
+                    foreach (var vis in link.Elements("visual"))
+                    {
+                        var mesh = (string)vis.Element("geometry")?.Element("mesh")?.Attribute("filename");
+                        if (mesh == null) continue;
+                        var o = vis.Element("origin");
+                        var v = new GameObject(System.IO.Path.GetFileNameWithoutExtension(mesh));
+                        v.transform.SetParent(t, false);
+                        v.transform.localPosition = Urdf.Pos(Urdf.Vec((string)o?.Attribute("xyz")));
+                        v.transform.localRotation = Urdf.Rot(Urdf.Vec((string)o?.Attribute("rpy")));
+                        v.AddComponent<MeshFilter>();
+                        var stl = v.AddComponent<StlMesh>();
+                        stl.stl = AssetDatabase.LoadAssetAtPath<TextAsset>($"{So101Dir}/{mesh}.bytes");
+                        var m = StlMesh.Load(stl.stl);
+                        v.GetComponent<MeshFilter>().sharedMesh = m;
+                        var matName = (string)vis.Element("material")?.Attribute("name") ?? "3d_printed";
+                        v.AddComponent<MeshRenderer>().sharedMaterial = mats.TryGetValue(matName, out var mm) ? mm : mats["3d_printed"];
+                        var bc = v.AddComponent<BoxCollider>(); bc.center = m.bounds.center; bc.size = m.bounds.size; // click target
+                    }
+                }
+                links[name] = t;
+                return t;
+            }
+
+            Link("base_link", go.transform);
+            var arm = Device<SoArm101>(go, "robot-arm-01", "SO-ARM101 robot arm", "sorting line", "robot", "robot arm", "SO-ARM", "SO101", "manipulator", "picker", "gripper");
+            // URDF lists joints child-first; attach in passes until every joint's parent link exists.
+            var pending = new List<System.Xml.Linq.XElement>(urdf.Elements("joint"));
+            while (pending.Count > 0)
+            {
+                int before = pending.Count;
+                foreach (var j in pending.ToArray())
+                {
+                    var parent = (string)j.Element("parent").Attribute("link");
+                    if (!links.TryGetValue(parent, out var pt)) continue;
+                    pending.Remove(j);
+                    var name = (string)j.Attribute("name");
+                    var o = j.Element("origin");
+                    var frame = new GameObject("joint " + name).transform;
+                    frame.SetParent(pt, false);
+                    frame.localPosition = Urdf.Pos(Urdf.Vec((string)o?.Attribute("xyz")));
+                    frame.localRotation = Urdf.Rot(Urdf.Vec((string)o?.Attribute("rpy")));
+                    var pivot = new GameObject("pivot " + name).transform;
+                    pivot.SetParent(frame, false);
+                    var child = Link((string)j.Element("child").Attribute("link"), pivot);
+                    int idx = System.Array.IndexOf(SoArm101.Joints, name);
+                    if (idx >= 0) { arm.pivots[idx] = pivot; arm.axes[idx] = Urdf.Axis(Urdf.Vec((string)j.Element("axis")?.Attribute("xyz"))); }
+                    if (name == "gripper_frame_joint") arm.tip = child;
+                }
+                if (pending.Count == before) { Debug.LogError("[Twin] SO101 URDF has joints with unknown parents"); break; }
+            }
+            return arm;
         }
 
         // Disabled Camera = no extra rendering; it only provides pose/FOV for the metadata topic.
@@ -411,7 +668,7 @@ namespace Twin.EditorTools
                 if (shader == null) shader = Shader.Find("Standard");
                 m = new Material(shader) { color = c };
                 if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
-                if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.35f);
+                if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", c == Asphalt ? 0.72f : 0.35f); // asphalt reads wet under lamps
                 AssetDatabase.CreateAsset(m, path);
             }
             return mats[c] = m;

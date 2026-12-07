@@ -70,7 +70,15 @@ namespace Twin.Devices
             Set(h.green, lit == "green", Color.green);
         }
 
-        static void Set(Renderer r, bool on, Color c) { if (r != null) r.material.color = on ? c : c * 0.15f; }
+        static void Set(Renderer r, bool on, Color c)
+        {
+            if (r == null) return;
+            r.material.color = on ? c : c * 0.15f;
+            r.material.EnableKeyword("_EMISSION"); // lit bulb glows (bloom), most visible at night
+            r.material.SetColor("_EmissionColor", on ? c * 4f : Color.black);
+        }
+
+        public string NorthSouth => ns;
 
         static int Code(string s) => s == "red" ? 0 : s == "yellow" ? 1 : 2;
 

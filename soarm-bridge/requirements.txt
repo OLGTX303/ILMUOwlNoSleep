@@ -1,0 +1,2 @@
+paho-mqtt>=2.0
+# real arm only: lerobot[feetech]  (https://github.com/huggingface/lerobot)
