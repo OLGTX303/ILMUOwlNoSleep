@@ -10,7 +10,12 @@ ILMUcode: Jom Bina Hackathon 2026
 
 **[Live Demo](https://ilmu.olgtx.com/)** · [Digital Twin](https://ilmu.olgtx.com/twin) · [SCADA Studio](https://ilmu.olgtx.com/scada)
 
-**Judges' demo access:** Select **Sign in** on the live platform and use the test login details supplied through the hackathon submission to try protected device-control and automation features. Credentials are not published in this public repository.
+**Demo Access**
+
+**Username:** `admin`  
+**Password:** `XeB7x6Vi92DIAb`
+
+Use this public demo account to sign in and explore device control and SCADA automation.
 
 <img src="docs/screenshots/01-digital-twin-showcase.gif" alt="OWL interactive 3D showcase: Smart Traffic, Smart Sorting, Smart Parking and Smart Home" width="100%" />
 
