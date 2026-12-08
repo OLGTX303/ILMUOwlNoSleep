@@ -119,6 +119,8 @@ The middleware manages virtual devices and asynchronous tasks. The AI engine ret
 
 Visit **[ilmu.olgtx.com](https://ilmu.olgtx.com/)** and explore the workspace in guest mode. Sign in for protected device-control operations. A connected Unity runtime is needed for live scene telemetry and camera streams.
 
+**Judges' demo access:** Select **Sign in** on the live platform and use the test login details supplied through the hackathon submission to try protected device-control and automation features. Credentials are not published in this public repository.
+
 For local development, refer to the module documentation in [frontend/](frontend/), [member-a-backend/](member-a-backend/), [ai-engine/](ai-engine/) and [unity-twin/](unity-twin/).
 
 ## Meet the Team
