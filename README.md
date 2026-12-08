@@ -15,7 +15,6 @@ ILMUcode: Jom Bina Hackathon 2026
 **Username:** `admin`  
 **Password:** `XeB7x6Vi92DIAb`
 
-Use this public demo account to sign in and explore device control and SCADA automation.
 
 <img src="docs/screenshots/01-digital-twin-showcase.gif" alt="OWL interactive 3D showcase: Smart Traffic, Smart Sorting, Smart Parking and Smart Home" width="100%" />
 
